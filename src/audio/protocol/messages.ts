@@ -2,6 +2,7 @@ import type { CompiledSynthGraph } from "../compiler/compileGraph";
 
 export type MainToWorkletMessage =
   | { type: "ping"; requestId: string }
+  | { type: "render-check"; requestId: string }
   | { type: "emergency-stop" }
   | { type: "reset" }
   | {
@@ -28,6 +29,7 @@ export type MainToWorkletMessage =
 
 export type WorkletToMainMessage =
   | { type: "pong"; requestId: string }
+  | { type: "rendered"; requestId: string }
   | { type: "state"; muted: boolean }
   | {
       type: "meter";
@@ -51,6 +53,7 @@ export function isWorkletToMainMessage(
 
   return (
     value.type === "pong" ||
+    value.type === "rendered" ||
     value.type === "state" ||
     value.type === "meter" ||
     value.type === "fault"

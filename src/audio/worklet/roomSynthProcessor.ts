@@ -50,6 +50,7 @@ class RoomSynthProcessor extends AudioWorkletProcessor {
   private meterBlockCounter = 0;
   private dropoutCount = 0;
   private historyAudioLevel = 0;
+  private readonly pendingRenderChecks: string[] = [];
 
   constructor() {
     super();
@@ -58,6 +59,11 @@ class RoomSynthProcessor extends AudioWorkletProcessor {
 
       if (message.type === "ping") {
         this.send({ type: "pong", requestId: message.requestId });
+        return;
+      }
+
+      if (message.type === "render-check") {
+        this.pendingRenderChecks.push(message.requestId);
         return;
       }
 
@@ -122,7 +128,6 @@ class RoomSynthProcessor extends AudioWorkletProcessor {
   }
 
   process(inputs: Float32Array[][], outputs: Float32Array[][]): boolean {
-    const processStart = performance.now();
     const input = inputs[0];
     const output = outputs[0];
 
@@ -232,15 +237,14 @@ class RoomSynthProcessor extends AudioWorkletProcessor {
         (this.delayWriteIndex + 1) % this.delayBuffer.length;
     }
 
-    const processDurationSeconds = (performance.now() - processStart) / 1_000;
-    const blockDurationSeconds = blockLength / sampleRate;
-    const cpuLoad =
-      blockDurationSeconds === 0
-        ? 0
-        : processDurationSeconds / blockDurationSeconds;
-    if (cpuLoad > 1) {
-      this.dropoutCount += 1;
+    for (const requestId of this.pendingRenderChecks.splice(0)) {
+      this.send({ type: "rendered", requestId });
     }
+
+    // AudioWorkletGlobalScope does not expose the Performance API. Keep the
+    // existing diagnostic field stable until render-capacity data is available
+    // from a supported main-thread API.
+    const cpuLoad = 0;
     this.meterBlockCounter += 1;
     if (this.meterBlockCounter >= 15) {
       this.meterBlockCounter = 0;

@@ -117,6 +117,7 @@ export function App() {
       }
       audioEngine.updateSpatialState(spatialState);
       await audioEngine.ping();
+      await audioEngine.waitForRender();
       setEmergencyMuted(false);
       setAudioStatus("ready");
     } catch {

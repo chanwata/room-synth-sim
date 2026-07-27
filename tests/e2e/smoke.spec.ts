@@ -25,12 +25,22 @@ test("emergency stop is always available", async ({ page }) => {
   await expect(page.getByText("音声: 緊急停止中")).toBeVisible();
 });
 
-test("starts the AudioWorklet and completes ping/pong", async ({ page }) => {
+test("starts the AudioWorklet and renders an audible signal", async ({
+  page,
+}) => {
   await page.goto("/");
 
   await page.getByRole("button", { name: "音声をオンにする" }).click();
 
   await expect(page.getByText("音声: 再生できます")).toBeVisible();
+  await page.getByRole("button", { name: "診断" }).click();
+  const peakMeter = page
+    .locator(".diagnostic-card")
+    .filter({ hasText: "実行時メーター" })
+    .locator("strong");
+  await expect
+    .poll(async () => Number(await peakMeter.textContent()))
+    .toBeGreaterThan(0);
 });
 
 test("edits entities and supports undo", async ({ page }) => {
