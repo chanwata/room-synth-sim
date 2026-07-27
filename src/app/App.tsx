@@ -90,6 +90,10 @@ export function App() {
 
   const currentMode =
     modes.find((candidate) => candidate.id === mode) ?? modes[0];
+  const currentModeIndex = Math.max(
+    0,
+    modes.findIndex((candidate) => candidate.id === mode),
+  );
 
   const closeGuide = () => {
     window.localStorage?.setItem("room-synth-guide-dismissed", "true");
@@ -270,11 +274,21 @@ export function App() {
   return (
     <div className={`app-shell mode-${mode}`}>
       <header className="topbar">
-        <div>
-          <p className="eyebrow">空間を演奏するシミュレーター</p>
-          <h1>Room Synth</h1>
+        <div className="brand-lockup">
+          <div aria-hidden="true" className="brand-geometry">
+            <span className="brand-circle" />
+            <span className="brand-square" />
+            <span className="brand-triangle" />
+          </div>
+          <div>
+            <p className="eyebrow">空間を演奏するシミュレーター</p>
+            <h1>Room Synth</h1>
+          </div>
         </div>
         <div className="audio-controls">
+          <span aria-hidden="true" className="control-index">
+            AUDIO / 00
+          </span>
           <span className={`status status-${audioStatus}`}>
             音声: {audioStatusLabels[audioStatus]}
           </span>
@@ -299,15 +313,19 @@ export function App() {
 
       <div className="app-navigation">
         <nav aria-label="使い方を選ぶ" className="mode-tabs">
-          {modes.map((candidate) => (
+          {modes.map((candidate, index) => (
             <button
+              aria-label={candidate.label}
               aria-current={candidate.id === mode ? "page" : undefined}
               className={candidate.id === mode ? "mode-tab active" : "mode-tab"}
               key={candidate.id}
               type="button"
               onClick={() => setMode(candidate.id)}
             >
-              {candidate.label}
+              <span aria-hidden="true" className="nav-index">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span>{candidate.label}</span>
             </button>
           ))}
         </nav>
@@ -327,19 +345,39 @@ export function App() {
           <button className="help-button" type="button" onClick={openGuide}>
             ？ 使い方
           </button>
-          <button type="button" onClick={saveCurrentProject}>
+          <button
+            className="save-action"
+            type="button"
+            onClick={saveCurrentProject}
+          >
             保存
           </button>
-          <button type="button" onClick={loadCurrentProject}>
+          <button
+            className="load-action"
+            type="button"
+            onClick={loadCurrentProject}
+          >
             読み込み
           </button>
-          <button type="button" onClick={exportPackage}>
+          <button
+            className="export-action"
+            type="button"
+            onClick={exportPackage}
+          >
             ファイルに書き出す
           </button>
-          <button type="button" onClick={() => importInputRef.current?.click()}>
+          <button
+            className="import-action"
+            type="button"
+            onClick={() => importInputRef.current?.click()}
+          >
             ファイルを読み込む
           </button>
-          <button type="button" onClick={recoverProject}>
+          <button
+            className="recover-action"
+            type="button"
+            onClick={recoverProject}
+          >
             復元
           </button>
           <input
@@ -361,7 +399,12 @@ export function App() {
       </div>
 
       <div className="mode-heading">
-        <p className="eyebrow">{currentMode?.label}</p>
+        <div>
+          <span aria-hidden="true" className="mode-number">
+            {String(currentModeIndex + 1).padStart(2, "0")}
+          </span>
+          <p className="eyebrow">{currentMode?.label}</p>
+        </div>
         <h2>{currentMode?.description}</h2>
       </div>
 

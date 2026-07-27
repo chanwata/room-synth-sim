@@ -86,7 +86,10 @@ export function SpatialIoGuide({
                 );
               return (
                 <div className="io-binding-row" key={speaker.id}>
-                  <span className="io-icon speaker-io-icon">🔊</span>
+                  <span
+                    aria-hidden="true"
+                    className="io-icon speaker-io-icon"
+                  />
                   <div>
                     <strong>{speaker.name}</strong>
                     <small>
@@ -145,7 +148,10 @@ export function SpatialIoGuide({
                 );
               return (
                 <div className="io-binding-row" key={microphone.id}>
-                  <span className="io-icon microphone-io-icon">🎙</span>
+                  <span
+                    aria-hidden="true"
+                    className="io-icon microphone-io-icon"
+                  />
                   <div>
                     <strong>{microphone.name}</strong>
                     <small>

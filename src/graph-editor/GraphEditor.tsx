@@ -1,6 +1,7 @@
 import {
   Background,
   Controls,
+  MarkerType,
   MiniMap,
   ReactFlow,
   type Connection,
@@ -41,6 +42,13 @@ const graphNodeGroups = [
   { category: "control", label: "動きを使う" },
   { category: "output", label: "音の出口" },
 ] as const;
+
+const graphCategoryCodes = {
+  input: "IN",
+  processing: "FX",
+  control: "CTL",
+  output: "OUT",
+} as const;
 
 function parameterFromInput(
   current: GraphParameterValue,
@@ -117,7 +125,8 @@ export function GraphEditor() {
 
   const flowNodes = useMemo<Node[]>(
     () =>
-      graph.nodes.map((node) => {
+      graph.nodes.map((node, index) => {
+        const category = graphNodeDefinitions[node.type].category;
         const spatialEntityName =
           node.type === "SpeakerOutput"
             ? project.speakers.find(
@@ -139,23 +148,40 @@ export function GraphEditor() {
           id: node.id,
           position: node.position,
           data: {
-            label: `${graphNodeLabels[node.type]}${bindingLabel}${node.bypassed ? " · バイパス中" : ""}`,
+            label: (
+              <div className="graph-node-label">
+                <span>
+                  {graphCategoryCodes[category]} /{" "}
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <strong>{graphNodeLabels[node.type]}</strong>
+                {bindingLabel === "" ? null : <small>{bindingLabel}</small>}
+                {node.bypassed ? <em>バイパス中</em> : null}
+              </div>
+            ),
           },
-          className: `graph-node graph-node-${graphNodeDefinitions[node.type].category}`,
+          className: `graph-node graph-node-${category} graph-node-type-${node.type.toLowerCase()}`,
         };
       }),
     [graph.nodes, project.speakers, project.virtualMicrophones],
   );
   const flowEdges = useMemo<Edge[]>(
     () =>
-      graph.edges.map((edge) => ({
-        id: edge.id,
-        source: edge.sourceNodeId,
-        target: edge.targetNodeId,
-        animated:
+      graph.edges.map((edge) => {
+        const feedback =
           graph.nodes.find((node) => node.id === edge.targetNodeId)?.type ===
-          "FeedbackDelay",
-      })),
+          "FeedbackDelay";
+        const color = feedback ? "#d62d20" : "#161616";
+        return {
+          id: edge.id,
+          source: edge.sourceNodeId,
+          target: edge.targetNodeId,
+          type: "step",
+          animated: feedback,
+          markerEnd: { type: MarkerType.ArrowClosed, color },
+          style: { stroke: color, strokeWidth: 2 },
+        };
+      }),
     [graph.edges, graph.nodes],
   );
 
@@ -290,7 +316,7 @@ export function GraphEditor() {
             setSelectedNodeId(null);
           }}
         >
-          <Background color="#305541" gap={24} size={1} />
+          <Background color="#c9c5bb" gap={24} size={1} />
           <MiniMap pannable zoomable />
           <Controls />
         </ReactFlow>
