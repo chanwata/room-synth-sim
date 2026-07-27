@@ -31,21 +31,44 @@ export function EntityPalette() {
 
   return (
     <aside className="editor-panel palette-panel">
+      <span aria-hidden="true" className="panel-index">
+        OBJECT / 01
+      </span>
       <p className="eyebrow">配置するもの</p>
       <p className="panel-help">
         追加したら、中央のキャンバス上でドラッグして移動できます。
       </p>
       <div className="palette-buttons">
-        <button type="button" onClick={() => addAtCenter("speaker")}>
+        <button
+          aria-label="+ スピーカー"
+          className="add-speaker"
+          type="button"
+          onClick={() => addAtCenter("speaker")}
+        >
           + スピーカー
         </button>
-        <button type="button" onClick={() => addAtCenter("microphone")}>
+        <button
+          aria-label="+ 仮想マイク"
+          className="add-microphone"
+          type="button"
+          onClick={() => addAtCenter("microphone")}
+        >
           + 仮想マイク
         </button>
-        <button type="button" onClick={() => addAtCenter("body", "listener")}>
+        <button
+          aria-label="+ リスナー"
+          className="add-listener"
+          type="button"
+          onClick={() => addAtCenter("body", "listener")}
+        >
           + リスナー
         </button>
-        <button type="button" onClick={() => addAtCenter("body", "performer")}>
+        <button
+          aria-label="+ 演奏者"
+          className="add-performer"
+          type="button"
+          onClick={() => addAtCenter("body", "performer")}
+        >
           + 演奏者
         </button>
       </div>

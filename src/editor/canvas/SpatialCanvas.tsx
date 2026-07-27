@@ -37,6 +37,11 @@ interface SpatialCanvasProps {
 
 const SNAP_METERS = 0.1;
 const HIT_RADIUS_PIXELS = 14;
+const BAUHAUS_INK = 0x161616;
+const BAUHAUS_PAPER = 0xf2f0e8;
+const BAUHAUS_BLUE = 0x1456a0;
+const BAUHAUS_RED = 0xd62d20;
+const BAUHAUS_YELLOW = 0xf2c230;
 
 function createCanvasTransform(
   project: ProjectSnapshot,
@@ -221,8 +226,8 @@ function drawScene(
   });
   const room = new GraphicsConstructor()
     .poly(roomPoints, true)
-    .fill({ color: 0x0b1f1a, alpha: 0.94 })
-    .stroke({ color: 0x77ba91, alpha: 0.45, width: 1.5 });
+    .fill({ color: BAUHAUS_PAPER, alpha: 0.98 })
+    .stroke({ color: BAUHAUS_INK, alpha: 1, width: 2 });
   app.stage.addChild(room);
 
   if (showTechnicalLayers && analysisLayers.speakerReach) {
@@ -233,8 +238,8 @@ function drawScene(
         reachGraphic
           .circle(center.x, center.y, radiusMeters * transform.scale)
           .stroke({
-            color: 0xffc45d,
-            alpha: radiusMeters === 1 ? 0.22 : 0.1,
+            color: BAUHAUS_BLUE,
+            alpha: radiusMeters === 1 ? 0.26 : 0.12,
             width: 1,
           });
       }
@@ -252,10 +257,10 @@ function drawScene(
         .stroke({
           color:
             wall.transmissionGain > 0.8
-              ? 0x70d6a0
+              ? BAUHAUS_BLUE
               : wall.transmissionGain > 0.2
-                ? 0xd3b86d
-                : 0xc76b63,
+                ? BAUHAUS_YELLOW
+                : BAUHAUS_RED,
           alpha: 0.9,
           width: selected?.kind === "wall" && selected.id === wall.id ? 5 : 3,
         });
@@ -271,7 +276,7 @@ function drawScene(
         .moveTo(start.x, start.y)
         .lineTo(end.x, end.y)
         .stroke({
-          color: 0x74dca0,
+          color: BAUHAUS_BLUE,
           alpha: Math.max(0.18, Math.min(0.8, path.gain)),
           width: 2,
         });
@@ -294,8 +299,8 @@ function drawScene(
           midpoint.y,
           Math.max(2.5, Math.min(10, delayMilliseconds)),
         )
-        .fill({ color: 0x72b7ff, alpha: 0.45 })
-        .stroke({ color: 0xc4e3ff, alpha: 0.9, width: 1 });
+        .fill({ color: BAUHAUS_YELLOW, alpha: 0.7 })
+        .stroke({ color: BAUHAUS_INK, alpha: 0.9, width: 1 });
       app.stage.addChild(delayGraphic);
     }
   }
@@ -311,7 +316,10 @@ function drawScene(
         .moveTo(start.x, start.y)
         .lineTo(end.x, end.y)
         .stroke({
-          color: path.occludingBodyIds.length > 0 ? 0xff806e : 0xffc45d,
+          color:
+            path.occludingBodyIds.length > 0
+              ? BAUHAUS_RED
+              : BAUHAUS_YELLOW,
           alpha: 0.85,
           width: path.headShadowed ? 2 : 4,
         });
@@ -345,7 +353,8 @@ function drawScene(
         trajectoryGraphic.lineTo(point.x, point.y);
       }
       trajectoryGraphic.stroke({
-        color: body.role === "performer" ? 0xd28dff : 0x83efac,
+        color:
+          body.role === "performer" ? BAUHAUS_RED : BAUHAUS_INK,
         alpha: 0.5,
         width: 2,
       });
@@ -366,7 +375,7 @@ function drawScene(
           center.y,
           20 + Math.min(60, project.history.mixSources.length * 8),
         )
-        .stroke({ color: 0xd28dff, alpha: 0.5, width: 2 });
+        .stroke({ color: BAUHAUS_RED, alpha: 0.55, width: 2 });
       app.stage.addChild(historyHalo);
     }
     const selectedSpeaker = selectionMatches(
@@ -374,43 +383,64 @@ function drawScene(
       "speaker",
       speaker.id,
     );
+    const speakerSize = selectedSpeaker ? 13 : 10;
     const speakerGraphic = new GraphicsConstructor()
-      .circle(center.x, center.y, selectedSpeaker ? 10 : 8)
-      .fill({ color: 0xffc45d, alpha: speaker.enabled ? 1 : 0.35 })
+      .poly(
+        [
+          center.x + Math.cos(speaker.orientationRad) * speakerSize,
+          center.y + Math.sin(speaker.orientationRad) * speakerSize,
+          center.x +
+            Math.cos(speaker.orientationRad + 2.45) * speakerSize,
+          center.y +
+            Math.sin(speaker.orientationRad + 2.45) * speakerSize,
+          center.x +
+            Math.cos(speaker.orientationRad - 2.45) * speakerSize,
+          center.y +
+            Math.sin(speaker.orientationRad - 2.45) * speakerSize,
+        ],
+        true,
+      )
+      .fill({
+        color: BAUHAUS_BLUE,
+        alpha: speaker.enabled ? 1 : 0.35,
+      })
+      .stroke({
+        color: selectedSpeaker ? BAUHAUS_YELLOW : BAUHAUS_INK,
+        width: selectedSpeaker ? 4 : 1.5,
+      })
       .moveTo(center.x, center.y)
       .lineTo(
         center.x + Math.cos(speaker.orientationRad) * 19,
         center.y + Math.sin(speaker.orientationRad) * 19,
       )
-      .stroke({ color: 0xffdf9b, width: 2 });
+      .stroke({ color: BAUHAUS_INK, width: 2 });
     app.stage.addChild(speakerGraphic);
   }
 
   if (showTechnicalLayers) {
     for (const microphone of project.virtualMicrophones) {
       const center = toScreen(microphone.position, transform);
-      const radius = selectionMatches(
+      const selectedMicrophone = selectionMatches(
         selected,
         "microphone",
         microphone.id,
-      )
-        ? 11
-        : 8;
+      );
+      const radius = selectedMicrophone ? 11 : 8;
       const microphoneGraphic = new GraphicsConstructor()
-        .poly(
-          [
-            center.x,
-            center.y - radius,
-            center.x + radius,
-            center.y,
-            center.x,
-            center.y + radius,
-            center.x - radius,
-            center.y,
-          ],
-          true,
-        )
-        .fill({ color: 0x72b7ff, alpha: microphone.enabled ? 0.9 : 0.3 });
+        .circle(center.x, center.y, radius)
+        .fill({
+          color: BAUHAUS_BLUE,
+          alpha: microphone.enabled ? 0.9 : 0.3,
+        })
+        .stroke({
+          color: selectedMicrophone ? BAUHAUS_YELLOW : BAUHAUS_INK,
+          width: selectedMicrophone ? 4 : 1.5,
+        })
+        .moveTo(center.x - radius * 0.55, center.y)
+        .lineTo(center.x + radius * 0.55, center.y)
+        .moveTo(center.x, center.y - radius * 0.55)
+        .lineTo(center.x, center.y + radius * 0.55)
+        .stroke({ color: BAUHAUS_PAPER, width: 1.5 });
       app.stage.addChild(microphoneGraphic);
     }
   }
@@ -421,11 +451,17 @@ function drawScene(
     const bodyGraphic = new GraphicsConstructor()
       .poly(bodyPolygon(body, transform), true)
       .fill({
-        color: body.role === "performer" ? 0xd28dff : 0x83efac,
+        color:
+          body.role === "performer" ? BAUHAUS_RED : BAUHAUS_INK,
         alpha: body.enabled ? 0.88 : 0.3,
       })
       .stroke({
-        color: monitored ? 0xffffff : 0x153f2d,
+        color:
+          selectedBody
+            ? BAUHAUS_YELLOW
+            : monitored
+              ? BAUHAUS_BLUE
+              : BAUHAUS_PAPER,
         width: selectedBody ? 4 : monitored ? 2 : 1,
       });
     const center = toScreen(body.position, transform);
@@ -435,7 +471,7 @@ function drawScene(
         center.x + Math.cos(body.orientationRad) * 22,
         center.y + Math.sin(body.orientationRad) * 22,
       )
-      .stroke({ color: 0xeafff1, width: 2 });
+      .stroke({ color: BAUHAUS_PAPER, width: 2 });
     app.stage.addChild(bodyGraphic);
 
     const ears = computeEarPositions(body);
@@ -443,9 +479,9 @@ function drawScene(
     const rightEar = toScreen(ears.right, transform);
     const earsGraphic = new GraphicsConstructor()
       .circle(leftEar.x, leftEar.y, 2.5)
-      .fill({ color: 0xff9180 })
+      .fill({ color: BAUHAUS_RED })
       .circle(rightEar.x, rightEar.y, 2.5)
-      .fill({ color: 0x77b8ff });
+      .fill({ color: BAUHAUS_BLUE });
     app.stage.addChild(earsGraphic);
   }
 
@@ -458,7 +494,8 @@ function drawScene(
           screen.y,
           selected?.kind === "room-vertex" && selected.index === index ? 7 : 4,
         )
-        .fill({ color: 0xd9ffe6, alpha: 0.9 });
+        .fill({ color: BAUHAUS_YELLOW, alpha: 0.95 })
+        .stroke({ color: BAUHAUS_INK, width: 1 });
       app.stage.addChild(vertexGraphic);
     });
   }

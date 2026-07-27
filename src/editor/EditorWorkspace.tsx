@@ -29,13 +29,17 @@ export function EditorWorkspace({ paths }: EditorWorkspaceProps) {
     <section className="editor-root">
       <nav className="editor-tabs" aria-label="編集する内容">
         {(["spatial", "graph", "performance", "history"] as const).map(
-          (tab) => (
+          (tab, index) => (
             <button
+              aria-label={editorTabCopy[tab].label}
               aria-current={editorTab === tab ? "page" : undefined}
               key={tab}
               type="button"
               onClick={() => setEditorTab(tab)}
             >
+              <span aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
               {editorTabCopy[tab].label}
             </button>
           ),
