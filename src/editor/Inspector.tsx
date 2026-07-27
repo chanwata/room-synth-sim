@@ -28,6 +28,7 @@ export function Inspector() {
   const executeProjectCommand = useAppStore(
     (state) => state.executeProjectCommand,
   );
+  const setEditorTab = useAppStore((state) => state.setEditorTab);
 
   if (selected === null) {
     return (
@@ -164,6 +165,28 @@ export function Inspector() {
     return null;
   }
 
+  const boundIoNode =
+    selected.kind === "speaker"
+      ? project.synthGraph.nodes.find(
+          (node) =>
+            node.type === "SpeakerOutput" &&
+            node.params.speakerId === selected.id,
+        )
+      : selected.kind === "microphone"
+        ? project.synthGraph.nodes.find(
+            (node) =>
+              node.type === "VirtualMicrophone" &&
+              node.params.microphoneId === selected.id,
+          )
+        : undefined;
+  const ioConnected =
+    boundIoNode !== undefined &&
+    project.synthGraph.edges.some((edge) =>
+      selected.kind === "speaker"
+        ? edge.targetNodeId === boundIoNode.id
+        : edge.sourceNodeId === boundIoNode.id,
+    );
+
   const setCoordinate = (axis: "x" | "y", value: string) => {
     const number = finiteNumber(value);
     if (number !== null) {
@@ -224,6 +247,40 @@ export function Inspector() {
             ))}
           </select>
         </label>
+      ) : null}
+      {selected.kind === "speaker" || selected.kind === "microphone" ? (
+        <section className="entity-io-status">
+          <div>
+            <span
+              className={
+                ioConnected
+                  ? "io-status connected"
+                  : "io-status needs-connection"
+              }
+            >
+              {ioConnected ? "接続済み" : "あと1本"}
+            </span>
+            <strong>
+              {selected.kind === "speaker"
+                ? "シンセから部屋へ"
+                : "部屋からシンセへ"}
+            </strong>
+          </div>
+          <p>
+            {ioConnected
+              ? selected.kind === "speaker"
+                ? "シンセの出力が、このスピーカーにつながっています。"
+                : "このマイクの入力が、シンセの加工につながっています。"
+              : boundIoNode === undefined
+                ? "対応する入出力ノードを音の流れ画面で作ってください。"
+                : selected.kind === "speaker"
+                  ? "出力ノードは用意済みです。音源から線をつないでください。"
+                  : "入力ノードは用意済みです。加工へ線をつないでください。"}
+          </p>
+          <button type="button" onClick={() => setEditorTab("graph")}>
+            音の流れで接続する
+          </button>
+        </section>
       ) : null}
       <div className="field-grid">
         <label>

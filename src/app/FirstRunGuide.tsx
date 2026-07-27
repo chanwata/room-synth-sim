@@ -5,6 +5,7 @@ interface FirstRunGuideProps {
   mode: AppMode;
   onClose: () => void;
   onOpenEditor: () => void;
+  onOpenPresets: () => void;
   onOpenPreview: () => void;
   onStartAudio: () => void;
 }
@@ -14,6 +15,7 @@ export function FirstRunGuide({
   mode,
   onClose,
   onOpenEditor,
+  onOpenPresets,
   onOpenPreview,
   onStartAudio,
 }: FirstRunGuideProps) {
@@ -65,6 +67,9 @@ export function FirstRunGuide({
         </li>
       </ol>
       <div className="guide-footer">
+        <button className="guide-action" type="button" onClick={onOpenPresets}>
+          セット例から始める
+        </button>
         <button type="button" onClick={onOpenEditor}>
           自分で部屋をつくる
         </button>

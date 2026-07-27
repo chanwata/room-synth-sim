@@ -74,4 +74,121 @@ describe("project editor commands", () => {
       deleted.bodies.some((body) => body.id === bodySelection.id),
     ).toBe(false);
   });
+
+  it("keeps speaker output nodes in sync with spatial speakers", () => {
+    const project = projectFixture();
+    const added = addEntity("speaker", { x: 2, y: 2 });
+    const withSpeaker = added.command(project);
+    expect(added.selection.kind).toBe("speaker");
+    if (added.selection.kind !== "speaker") {
+      throw new Error("Expected a speaker selection.");
+    }
+    const speakerId = added.selection.id;
+    const outputNode = withSpeaker.synthGraph.nodes.find(
+      (node) =>
+        node.type === "SpeakerOutput" &&
+        node.params.speakerId === speakerId,
+    );
+    expect(outputNode).toBeDefined();
+
+    const duplication = duplicateEntity({
+      kind: "speaker",
+      id: speakerId,
+    });
+    expect(duplication).not.toBeNull();
+    if (duplication === null || outputNode === undefined) {
+      return;
+    }
+    const withDuplicate = duplication.command(withSpeaker);
+    if (duplication.selection.kind !== "speaker") {
+      throw new Error("Expected a duplicated speaker selection.");
+    }
+    const duplicatedSpeakerId = duplication.selection.id;
+    expect(
+      withDuplicate.synthGraph.nodes.some(
+        (node) =>
+          node.type === "SpeakerOutput" &&
+          node.params.speakerId === duplicatedSpeakerId,
+      ),
+    ).toBe(true);
+
+    const withConnection = {
+      ...withDuplicate,
+      synthGraph: {
+        ...withDuplicate.synthGraph,
+        edges: [
+          ...withDuplicate.synthGraph.edges,
+          {
+            id: "test-edge-new-speaker",
+            sourceNodeId: "gain-1",
+            sourcePort: "out",
+            targetNodeId: outputNode.id,
+            targetPort: "in",
+          },
+        ],
+      },
+    };
+    const deleted = deleteEntity({
+      kind: "speaker",
+      id: speakerId,
+    })(withConnection);
+    expect(
+      deleted.synthGraph.nodes.some((node) => node.id === outputNode.id),
+    ).toBe(false);
+    expect(
+      deleted.synthGraph.edges.some(
+        (edge) => edge.id === "test-edge-new-speaker",
+      ),
+    ).toBe(false);
+  });
+
+  it("creates a bound input when placing or duplicating a virtual microphone", () => {
+    const project = projectFixture();
+    const added = addEntity("microphone", { x: 3, y: 2 });
+    const withMicrophone = added.command(project);
+    if (added.selection.kind !== "microphone") {
+      throw new Error("Expected a microphone selection.");
+    }
+    const microphoneId = added.selection.id;
+    expect(
+      withMicrophone.synthGraph.nodes.some(
+        (node) =>
+          node.type === "VirtualMicrophone" &&
+          node.params.microphoneId === microphoneId,
+      ),
+    ).toBe(true);
+
+    const duplication = duplicateEntity({
+      kind: "microphone",
+      id: microphoneId,
+    });
+    expect(duplication).not.toBeNull();
+    if (duplication === null) {
+      return;
+    }
+    const withDuplicate = duplication.command(withMicrophone);
+    if (duplication.selection.kind !== "microphone") {
+      throw new Error("Expected a duplicated microphone selection.");
+    }
+    const duplicatedMicrophoneId = duplication.selection.id;
+    expect(
+      withDuplicate.synthGraph.nodes.some(
+        (node) =>
+          node.type === "VirtualMicrophone" &&
+          node.params.microphoneId === duplicatedMicrophoneId,
+      ),
+    ).toBe(true);
+
+    const deleted = deleteEntity({
+      kind: "microphone",
+      id: microphoneId,
+    })(withDuplicate);
+    expect(
+      deleted.synthGraph.nodes.some(
+        (node) =>
+          node.type === "VirtualMicrophone" &&
+          node.params.microphoneId === microphoneId,
+      ),
+    ).toBe(false);
+  });
 });

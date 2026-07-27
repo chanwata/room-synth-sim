@@ -4,6 +4,11 @@ import type {
   Speaker,
   VirtualMicrophone,
 } from "../../domain/entities/entities";
+import type {
+  GraphNode,
+  GraphNodeType,
+} from "../../domain/graph/graph";
+import { createGraphNode } from "../../domain/graph/nodeDefinitions";
 import type { ProjectSnapshot } from "../../domain/project/project";
 import { createWallsFromPolygon } from "../../domain/room/room";
 import type { Id, Vec2 } from "../../domain/shared/types";
@@ -311,6 +316,53 @@ function defaultBody(position: Vec2, role: BodyRole): Body {
   };
 }
 
+function boundSpatialNode(
+  type: Extract<GraphNodeType, "SpeakerOutput" | "VirtualMicrophone">,
+  entityId: Id,
+  nodeIndex: number,
+): GraphNode {
+  const node = createGraphNode(type, createId(type.toLowerCase()), {
+    x: type === "VirtualMicrophone" ? 60 : 560,
+    y: 120 + (nodeIndex % 5) * 90,
+  });
+  const bindingParameter =
+    type === "SpeakerOutput" ? "speakerId" : "microphoneId";
+  return {
+    ...node,
+    params: {
+      ...node.params,
+      [bindingParameter]: entityId,
+    },
+  };
+}
+
+function removeBoundSpatialNodes(
+  project: ProjectSnapshot,
+  type: Extract<GraphNodeType, "SpeakerOutput" | "VirtualMicrophone">,
+  bindingParameter: "speakerId" | "microphoneId",
+  entityId: Id,
+): ProjectSnapshot["synthGraph"] {
+  const removedNodeIds = new Set(
+    project.synthGraph.nodes
+      .filter(
+        (node) =>
+          node.type === type && node.params[bindingParameter] === entityId,
+      )
+      .map((node) => node.id),
+  );
+  return {
+    ...project.synthGraph,
+    nodes: project.synthGraph.nodes.filter(
+      (node) => !removedNodeIds.has(node.id),
+    ),
+    edges: project.synthGraph.edges.filter(
+      (edge) =>
+        !removedNodeIds.has(edge.sourceNodeId) &&
+        !removedNodeIds.has(edge.targetNodeId),
+    ),
+  };
+}
+
 export function addEntity(
   kind: EntityKind,
   position: Vec2,
@@ -319,20 +371,45 @@ export function addEntity(
   if (kind === "speaker") {
     const speaker = defaultSpeaker(position);
     return {
-      command: (project) => ({
-        ...project,
-        speakers: [...project.speakers, speaker],
-      }),
+      command: (project) => {
+        const outputNode = boundSpatialNode(
+          "SpeakerOutput",
+          speaker.id,
+          project.synthGraph.nodes.length,
+        );
+        return {
+          ...project,
+          speakers: [...project.speakers, speaker],
+          synthGraph: {
+            ...project.synthGraph,
+            nodes: [...project.synthGraph.nodes, outputNode],
+          },
+        };
+      },
       selection: { kind, id: speaker.id },
     };
   }
   if (kind === "microphone") {
     const microphone = defaultMicrophone(position);
     return {
-      command: (project) => ({
-        ...project,
-        virtualMicrophones: [...project.virtualMicrophones, microphone],
-      }),
+      command: (project) => {
+        const inputNode = boundSpatialNode(
+          "VirtualMicrophone",
+          microphone.id,
+          project.synthGraph.nodes.length,
+        );
+        return {
+          ...project,
+          virtualMicrophones: [
+            ...project.virtualMicrophones,
+            microphone,
+          ],
+          synthGraph: {
+            ...project.synthGraph,
+            nodes: [...project.synthGraph.nodes, inputNode],
+          },
+        };
+      },
       selection: { kind, id: microphone.id },
     };
   }
@@ -357,6 +434,12 @@ export function deleteEntity(
         speakers: project.speakers.filter(
           (speaker) => speaker.id !== selection.id,
         ),
+        synthGraph: removeBoundSpatialNodes(
+          project,
+          "SpeakerOutput",
+          "speakerId",
+          selection.id,
+        ),
       };
     }
     if (selection.kind === "microphone") {
@@ -364,6 +447,12 @@ export function deleteEntity(
         ...project,
         virtualMicrophones: project.virtualMicrophones.filter(
           (microphone) => microphone.id !== selection.id,
+        ),
+        synthGraph: removeBoundSpatialNodes(
+          project,
+          "VirtualMicrophone",
+          "microphoneId",
+          selection.id,
         ),
       };
     }
@@ -388,6 +477,11 @@ export function duplicateEntity(
         return project;
       }
       duplicatedId = createId("speaker");
+      const outputNode = boundSpatialNode(
+        "SpeakerOutput",
+        duplicatedId,
+        project.synthGraph.nodes.length,
+      );
       return {
         ...project,
         speakers: [
@@ -400,6 +494,10 @@ export function duplicateEntity(
             graphOutputPortId: `${duplicatedId}:output`,
           },
         ],
+        synthGraph: {
+          ...project.synthGraph,
+          nodes: [...project.synthGraph.nodes, outputNode],
+        },
       };
     }
 
@@ -411,6 +509,11 @@ export function duplicateEntity(
         return project;
       }
       duplicatedId = createId("microphone");
+      const inputNode = boundSpatialNode(
+        "VirtualMicrophone",
+        duplicatedId,
+        project.synthGraph.nodes.length,
+      );
       return {
         ...project,
         virtualMicrophones: [
@@ -423,6 +526,10 @@ export function duplicateEntity(
             graphInputPortId: `${duplicatedId}:input`,
           },
         ],
+        synthGraph: {
+          ...project.synthGraph,
+          nodes: [...project.synthGraph.nodes, inputNode],
+        },
       };
     }
 

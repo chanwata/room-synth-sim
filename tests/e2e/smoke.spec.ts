@@ -114,6 +114,61 @@ test("edits and runs a validated synth graph", async ({ page }) => {
   await expect(page.getByText("音声: 再生できます")).toBeVisible();
 });
 
+test("loads an example set and explains spatial audio connections", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await page
+    .getByRole("button", { name: "セット例", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "「マイク・フィードバック」を読み込む" })
+    .click();
+  await expect(page.getByText("セット例を読み込みました")).toBeVisible();
+
+  await page.getByRole("button", { name: "音の流れ" }).click();
+  await expect(
+    page.getByRole("region", { name: "空間との接続ガイド" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("部屋 → 仮想マイク入力 → シンセの加工"),
+  ).toBeVisible();
+  await expect(
+    page.getByText("フィードバックスピーカー", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("フィードバックマイク", { exact: true }),
+  ).toBeVisible();
+
+  await page
+    .locator(".react-flow__node")
+    .filter({ hasText: "スピーカー出力" })
+    .click();
+  await expect(
+    page.getByRole("combobox", { name: "出力先のスピーカー" }),
+  ).toHaveValue("speaker-feedback");
+
+  await page
+    .locator(".react-flow__node")
+    .filter({ hasText: "仮想マイク" })
+    .click();
+  await expect(
+    page.getByRole("combobox", { name: "入力元の仮想マイク" }),
+  ).toHaveValue("microphone-feedback");
+
+  await page.getByRole("button", { name: "音声をオンにする" }).click();
+  await expect(page.getByText("音声: 再生できます")).toBeVisible();
+  await page.getByRole("button", { name: "診断" }).click();
+  const peakMeter = page
+    .locator(".diagnostic-card")
+    .filter({ hasText: "実行時メーター" })
+    .locator("strong");
+  await expect
+    .poll(async () => Number(await peakMeter.textContent()))
+    .toBeGreaterThan(0);
+});
+
 test("builds performance controls and records performer interaction", async ({
   page,
 }) => {
