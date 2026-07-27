@@ -25,12 +25,29 @@ describe("App shell", () => {
   it("switches between application modes", () => {
     render(<App />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+    fireEvent.click(screen.getByRole("button", { name: "すぐ試す" }));
 
     expect(
       screen.getByRole("heading", {
-        name: "Compact movement and listening preview.",
+        name: "リスナーを動かして、音の変化を手軽に試します。",
       }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a reusable first-run guide", () => {
+    render(<App />);
+
+    expect(
+      screen.getByRole("region", { name: "はじめてガイド" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "ガイドを閉じる" }));
+    expect(
+      screen.queryByRole("region", { name: "はじめてガイド" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "？ 使い方" }));
+    expect(
+      screen.getByRole("region", { name: "はじめてガイド" }),
     ).toBeInTheDocument();
   });
 
@@ -38,38 +55,42 @@ describe("App shell", () => {
     render(<App />);
 
     const emergencyStop = screen.getByRole("button", {
-      name: "Emergency Stop",
+      name: "緊急停止",
     });
     fireEvent.click(emergencyStop);
 
     expect(emergencyStop).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText("Audio: muted")).toBeInTheDocument();
+    expect(screen.getByText("音声: 緊急停止中")).toBeInTheDocument();
   });
 
   it("adds an entity and exposes it through the inspector", () => {
     render(<App />);
 
-    fireEvent.click(screen.getByRole("button", { name: "+ Speaker" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ スピーカー" }));
 
-    expect(screen.getByDisplayValue("New Speaker")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("新しいスピーカー")).toBeInTheDocument();
     expect(useAppStore.getState().project.speakers).toHaveLength(2);
   });
 
   it("hides analysis controls in listening mode", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Experience" }));
+    fireEvent.click(screen.getByRole("button", { name: "聴いて歩く" }));
 
-    expect(screen.getByText("Speaker → ear paths")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Listening" }));
+    expect(
+      screen.getByText("スピーカーから耳までの経路"),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "聴く" }));
 
-    expect(screen.queryByText("Speaker → ear paths")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("スピーカーから耳までの経路"),
+    ).not.toBeInTheDocument();
   });
 
   it("maps performance controls and records gesture history", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Performance" }));
+    fireEvent.click(screen.getByRole("button", { name: "演奏パネル" }));
 
-    fireEvent.change(screen.getByLabelText("Tone"), {
+    fireEvent.change(screen.getByLabelText("音の高さ"), {
       target: { value: "0.8" },
     });
 
@@ -90,8 +111,10 @@ describe("App shell", () => {
     render(<App />);
     const originalSessionId =
       useAppStore.getState().project.history.currentSessionId;
-    fireEvent.click(screen.getByRole("button", { name: "History" }));
-    fireEvent.click(screen.getByRole("button", { name: "Branch from here" }));
+    fireEvent.click(screen.getByRole("button", { name: "履歴" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "この時点から分岐" }),
+    );
 
     const history = useAppStore.getState().project.history;
     expect(history.sessions).toHaveLength(2);

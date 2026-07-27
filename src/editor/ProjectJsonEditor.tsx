@@ -18,20 +18,24 @@ export function ProjectJsonEditor() {
     try {
       const parsed: unknown = JSON.parse(draft);
       if (!isProjectSnapshot(parsed)) {
-        throw new Error("JSON does not match ProjectSnapshot schema.");
+        throw new Error("プロジェクトとして読み込めないJSONです。");
       }
       executeProjectCommand(() => parsed);
       setError(null);
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Invalid project JSON.",
+        caught instanceof SyntaxError
+          ? "JSONの書き方に誤りがあります。"
+          : caught instanceof Error
+            ? caught.message
+            : "JSONを読み込めませんでした。",
       );
     }
   };
 
   return (
     <details className="project-json-editor">
-      <summary>Project JSON editor</summary>
+      <summary>開発者向け: プロジェクトJSON</summary>
       <textarea
         aria-label="Project JSON"
         spellCheck={false}
@@ -40,10 +44,10 @@ export function ProjectJsonEditor() {
       />
       <div>
         <button type="button" onClick={refresh}>
-          Refresh JSON
+          最新の内容に戻す
         </button>
         <button type="button" onClick={apply}>
-          Apply JSON
+          JSONを反映
         </button>
       </div>
       {error === null ? null : <p className="validation-error">{error}</p>}

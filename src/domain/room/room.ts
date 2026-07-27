@@ -28,31 +28,31 @@ export interface MaterialPreset {
 export const standardMaterialPresets = [
   {
     id: "material-concrete",
-    name: "Concrete",
+    name: "コンクリート",
     transmissionGain: 0.05,
     lowpassCutoffHz: 900,
   },
   {
     id: "material-wood",
-    name: "Wood",
+    name: "木材",
     transmissionGain: 0.25,
     lowpassCutoffHz: 1_800,
   },
   {
     id: "material-glass",
-    name: "Glass",
+    name: "ガラス",
     transmissionGain: 0.4,
     lowpassCutoffHz: 3_500,
   },
   {
     id: "material-curtain",
-    name: "Curtain",
+    name: "カーテン",
     transmissionGain: 0.15,
     lowpassCutoffHz: 1_200,
   },
   {
     id: "material-opening",
-    name: "Opening",
+    name: "開口部",
     transmissionGain: 1,
     lowpassCutoffHz: 20_000,
   },

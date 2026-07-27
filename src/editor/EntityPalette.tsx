@@ -31,23 +31,26 @@ export function EntityPalette() {
 
   return (
     <aside className="editor-panel palette-panel">
-      <p className="eyebrow">Entities</p>
+      <p className="eyebrow">配置するもの</p>
+      <p className="panel-help">
+        追加したら、中央のキャンバス上でドラッグして移動できます。
+      </p>
       <div className="palette-buttons">
         <button type="button" onClick={() => addAtCenter("speaker")}>
-          + Speaker
+          + スピーカー
         </button>
         <button type="button" onClick={() => addAtCenter("microphone")}>
-          + Microphone
+          + 仮想マイク
         </button>
         <button type="button" onClick={() => addAtCenter("body", "listener")}>
-          + Listener
+          + リスナー
         </button>
         <button type="button" onClick={() => addAtCenter("body", "performer")}>
-          + Performer
+          + 演奏者
         </button>
       </div>
 
-      <div className="entity-list" aria-label="Entity list">
+      <div className="entity-list" aria-label="配置済みのもの">
         {project.speakers.map((speaker) => (
           <button
             className={
@@ -98,7 +101,7 @@ export function EntityPalette() {
             <span className="entity-dot body-dot" />
             {body.name}
             {monitorBodyId === body.id ? (
-              <span className="monitor-badge">MON</span>
+              <span className="monitor-badge">試聴中</span>
             ) : null}
           </button>
         ))}

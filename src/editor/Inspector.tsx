@@ -11,6 +11,10 @@ import {
   setWallMaterial,
 } from "./commands/projectCommands";
 import { useAppStore } from "../store/appStore";
+import {
+  behaviorLabels,
+  entityKindLabels,
+} from "../app/localization";
 
 function finiteNumber(value: string): number | null {
   const number = Number(value);
@@ -28,8 +32,10 @@ export function Inspector() {
   if (selected === null) {
     return (
       <aside className="editor-panel inspector-panel">
-        <p className="eyebrow">Inspector</p>
-        <p className="muted-copy">Select an entity, wall, or room vertex.</p>
+        <p className="eyebrow">設定</p>
+        <p className="muted-copy">
+          キャンバス上のスピーカー、人、壁、または部屋の角を選んでください。
+        </p>
       </aside>
     );
   }
@@ -43,9 +49,9 @@ export function Inspector() {
     }
     return (
       <aside className="editor-panel inspector-panel">
-        <p className="eyebrow">Wall</p>
+        <p className="eyebrow">壁の設定</p>
         <label>
-          Material
+          材質
           <select
             value={wall.materialId}
             onChange={(event) =>
@@ -63,11 +69,11 @@ export function Inspector() {
         </label>
         <dl className="property-readout">
           <div>
-            <dt>Transmission</dt>
+            <dt>音の通りやすさ</dt>
             <dd>{wall.transmissionGain.toFixed(2)}</dd>
           </div>
           <div>
-            <dt>Low-pass</dt>
+            <dt>高音の通り方</dt>
             <dd>{wall.lowpassCutoffHz} Hz</dd>
           </div>
         </dl>
@@ -82,12 +88,12 @@ export function Inspector() {
     }
     return (
       <aside className="editor-panel inspector-panel">
-        <p className="eyebrow">Room vertex {selected.index + 1}</p>
+        <p className="eyebrow">部屋の角 {selected.index + 1}</p>
         <div className="field-grid">
           <label>
             X (m)
             <input
-              aria-label="Vertex X"
+              aria-label="部屋の角のX座標"
               type="number"
               step="0.1"
               value={vertex.x}
@@ -104,7 +110,7 @@ export function Inspector() {
           <label>
             Y (m)
             <input
-              aria-label="Vertex Y"
+              aria-label="部屋の角のY座標"
               type="number"
               step="0.1"
               value={vertex.y}
@@ -127,7 +133,7 @@ export function Inspector() {
               setSelected({ kind: "room-vertex", index: selected.index + 1 });
             }}
           >
-            Add vertex after
+            次に角を追加
           </button>
           <button
             className="danger-text"
@@ -138,7 +144,7 @@ export function Inspector() {
               setSelected(null);
             }}
           >
-            Delete vertex
+            この角を削除
           </button>
         </div>
       </aside>
@@ -180,11 +186,11 @@ export function Inspector() {
 
   return (
     <aside className="editor-panel inspector-panel">
-      <p className="eyebrow">{selected.kind}</p>
+      <p className="eyebrow">{entityKindLabels[selected.kind]}</p>
       <label>
-        Name
+        名前
         <input
-          aria-label="Entity name"
+          aria-label="名前"
           value={entity.name}
           onChange={(event) =>
             executeProjectCommand(
@@ -195,7 +201,7 @@ export function Inspector() {
       </label>
       {selected.kind === "body" && "behaviorMode" in entity ? (
         <label>
-          Behavior
+          動き方
           <select
             value={entity.behaviorMode}
             onChange={(event) =>
@@ -211,10 +217,11 @@ export function Inspector() {
               )
             }
           >
-            <option value="static">Static</option>
-            <option value="path">Path Follow</option>
-            <option value="random">Random Walk</option>
-            <option value="soundReactive">Sound Reactive</option>
+            {Object.entries(behaviorLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
         </label>
       ) : null}
@@ -222,7 +229,7 @@ export function Inspector() {
         <label>
           X (m)
           <input
-            aria-label="Entity X"
+            aria-label="X座標"
             type="number"
             step="0.1"
             value={entity.position.x}
@@ -232,7 +239,7 @@ export function Inspector() {
         <label>
           Y (m)
           <input
-            aria-label="Entity Y"
+            aria-label="Y座標"
             type="number"
             step="0.1"
             value={entity.position.y}
@@ -241,9 +248,9 @@ export function Inspector() {
         </label>
       </div>
       <label>
-        Orientation (deg)
+        向き（度）
         <input
-          aria-label="Entity orientation"
+          aria-label="向き"
           type="number"
           step="1"
           value={Math.round((entity.orientationRad * 180) / Math.PI)}
@@ -259,7 +266,7 @@ export function Inspector() {
       </label>
       <div className="inspector-actions">
         <button type="button" onClick={duplicate}>
-          Duplicate
+          複製
         </button>
         <button
           className="danger-text"
@@ -269,7 +276,7 @@ export function Inspector() {
             setSelected(null);
           }}
         >
-          Delete
+          削除
         </button>
       </div>
     </aside>

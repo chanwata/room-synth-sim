@@ -4,12 +4,13 @@ import type {
   PerformanceControlType,
 } from "../../domain/performance/performance";
 import type { ProjectCommand } from "./projectCommands";
+import { controlTypeLabels } from "../../app/localization";
 
 function defaultControl(type: PerformanceControlType): PerformanceControl {
   return {
     id: `control-${globalThis.crypto.randomUUID()}`,
     type,
-    label: `New ${type}`,
+    label: `新しい${controlTypeLabels[type]}`,
     value: type === "toggle" || type === "trigger" ? 0 : 0.5,
     secondaryValue: type === "xy" ? 0.5 : undefined,
   };

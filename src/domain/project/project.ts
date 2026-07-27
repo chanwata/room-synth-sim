@@ -55,12 +55,12 @@ const sampleWallMaterial = standardMaterialPresets[1];
 
 export const sampleProject: ProjectSnapshot = {
   id: "sample-project",
-  name: "First Room",
+  name: "はじめての部屋",
   schemaVersion: 1,
   updatedAt: "2026-07-27T00:00:00.000Z",
   room: {
     id: "sample-room",
-    name: "Studio",
+    name: "スタジオ",
     unit: "meter",
     polygon: samplePolygon,
     walls: createWallsFromPolygon(
@@ -73,7 +73,7 @@ export const sampleProject: ProjectSnapshot = {
   speakers: [
     {
       id: "speaker-1",
-      name: "Speaker 1",
+      name: "スピーカー 1",
       position: { x: 1.5, y: 3 },
       orientationRad: 0,
       directivity: { type: "cardioid", rearAttenuationDb: -12 },
@@ -86,7 +86,7 @@ export const sampleProject: ProjectSnapshot = {
   virtualMicrophones: [
     {
       id: "microphone-1",
-      name: "Virtual Microphone 1",
+      name: "仮想マイク 1",
       position: { x: 6.5, y: 3 },
       orientationRad: Math.PI,
       directivity: { type: "omni" },
@@ -99,7 +99,7 @@ export const sampleProject: ProjectSnapshot = {
   bodies: [
     {
       id: "listener-1",
-      name: "Listener 1",
+      name: "リスナー 1",
       role: "listener",
       position: { x: 4, y: 4 },
       velocity: { x: 0, y: 0 },

@@ -503,8 +503,8 @@ export function SpatialCanvas({
 
   const ariaDescription = useMemo(
     () =>
-      `${project.room.name}: ${project.speakers.length} speakers, ` +
-      `${project.virtualMicrophones.length} microphones, ${project.bodies.length} bodies`,
+      `${project.room.name}: スピーカー ${project.speakers.length}台、` +
+      `仮想マイク ${project.virtualMicrophones.length}台、人 ${project.bodies.length}人`,
     [project],
   );
   const activeAnalysisLayers = useMemo(
@@ -541,7 +541,7 @@ export function SpatialCanvas({
         return;
       }
       graphicsConstructorRef.current = Graphics;
-      app.canvas.setAttribute("aria-label", "Room spatial canvas");
+      app.canvas.setAttribute("aria-label", "部屋の空間キャンバス");
       container.appendChild(app.canvas);
       appRef.current = app;
       setReady(true);
@@ -697,8 +697,8 @@ export function SpatialCanvas({
     >
       <span className="canvas-hint">
         {interactiveMode === "edit"
-          ? "Drag entities or room vertices · 0.1 m grid"
-          : "WASD or click to move · pointer to face"}
+          ? "ドラッグで位置を移動 · 0.1 m グリッド"
+          : "WASDキーまたはクリックで移動 · マウスで向きを変更"}
       </span>
     </div>
   );

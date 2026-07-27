@@ -102,7 +102,7 @@ export function createInitialProjectHistory(
     sessions: [
       {
         id: sessionId,
-        name: "Live session",
+        name: "現在のセッション",
         startedAtEpochMs,
         layers: emptyHistoryLayers(),
       },
