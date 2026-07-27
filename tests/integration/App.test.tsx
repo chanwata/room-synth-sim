@@ -1,11 +1,18 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "../../src/app/App";
 import { sampleProject } from "../../src/domain/project/project";
+import { saveRecoverySnapshot } from "../../src/project-io/indexeddb/projectRepository";
 import { useAppStore } from "../../src/store/appStore";
 
 describe("App shell", () => {
   beforeEach(() => {
+    window.localStorage?.clear();
     useAppStore.setState({
       mode: "edit",
       audioStatus: "idle",
@@ -70,6 +77,47 @@ describe("App shell", () => {
 
     expect(screen.getByDisplayValue("新しいスピーカー")).toBeInTheDocument();
     expect(useAppStore.getState().project.speakers).toHaveLength(2);
+  });
+
+  it("loads a stereo example set and keeps its named outputs", async () => {
+    render(<App />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /^セット例$/ }),
+    );
+    expect(
+      screen.getByRole("region", { name: "セット例" }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "「ステレオ」を読み込む",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(useAppStore.getState().project.name).toBe("ステレオセット"),
+    );
+    expect(useAppStore.getState().project.speakers).toHaveLength(2);
+    expect(
+      useAppStore
+        .getState()
+        .project.synthGraph.nodes.filter(
+          (node) => node.type === "SpeakerOutput",
+        ),
+    ).toHaveLength(2);
+    await waitFor(() =>
+      expect(
+        screen.getByText("セット例を読み込みました"),
+      ).toBeInTheDocument(),
+    );
+
+    await saveRecoverySnapshot(useAppStore.getState().project);
+    fireEvent.click(screen.getByRole("button", { name: "復元" }));
+    await waitFor(() =>
+      expect(useAppStore.getState().project.name).toBe(
+        sampleProject.name,
+      ),
+    );
   });
 
   it("hides analysis controls in listening mode", () => {

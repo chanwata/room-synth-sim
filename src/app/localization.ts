@@ -56,6 +56,7 @@ export const operationLabels = {
   exported: "ファイルを書き出しました",
   imported: "ファイルを読み込みました",
   recovered: "直前の状態に復元しました",
+  preset: "セット例を読み込みました",
   error: "処理できませんでした",
 } as const;
 
@@ -136,6 +137,8 @@ const parameterLabels: Record<string, string> = {
   depth: "深さ",
   seed: "乱数シード",
   channel: "チャンネル",
+  speakerId: "出力先のスピーカー",
+  microphoneId: "入力元の仮想マイク",
 };
 
 export function parameterLabel(parameter: string): string {

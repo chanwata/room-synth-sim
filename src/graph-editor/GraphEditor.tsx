@@ -33,6 +33,14 @@ import {
   graphNodeLabels,
   parameterLabel,
 } from "../app/localization";
+import { SpatialIoGuide } from "./SpatialIoGuide";
+
+const graphNodeGroups = [
+  { category: "input", label: "音の入口" },
+  { category: "processing", label: "音の加工" },
+  { category: "control", label: "動きを使う" },
+  { category: "output", label: "音の出口" },
+] as const;
 
 function parameterFromInput(
   current: GraphParameterValue,
@@ -94,6 +102,7 @@ function GraphJsonEditor() {
 }
 
 export function GraphEditor() {
+  const project = useAppStore((state) => state.project);
   const graph = useAppStore((state) => state.project.synthGraph);
   const executeProjectCommand = useAppStore(
     (state) => state.executeProjectCommand,
@@ -108,15 +117,34 @@ export function GraphEditor() {
 
   const flowNodes = useMemo<Node[]>(
     () =>
-      graph.nodes.map((node) => ({
-        id: node.id,
-        position: node.position,
-        data: {
-          label: `${graphNodeLabels[node.type]}${node.bypassed ? " · バイパス中" : ""}`,
-        },
-        className: `graph-node graph-node-${graphNodeDefinitions[node.type].category}`,
-      })),
-    [graph.nodes],
+      graph.nodes.map((node) => {
+        const spatialEntityName =
+          node.type === "SpeakerOutput"
+            ? project.speakers.find(
+                (speaker) => speaker.id === node.params.speakerId,
+              )?.name
+            : node.type === "VirtualMicrophone"
+              ? project.virtualMicrophones.find(
+                  (microphone) =>
+                    microphone.id === node.params.microphoneId,
+                )?.name
+              : undefined;
+        const bindingLabel =
+          spatialEntityName === undefined
+            ? ""
+            : node.type === "SpeakerOutput"
+              ? ` → ${spatialEntityName}`
+              : ` ← ${spatialEntityName}`;
+        return {
+          id: node.id,
+          position: node.position,
+          data: {
+            label: `${graphNodeLabels[node.type]}${bindingLabel}${node.bypassed ? " · バイパス中" : ""}`,
+          },
+          className: `graph-node graph-node-${graphNodeDefinitions[node.type].category}`,
+        };
+      }),
+    [graph.nodes, project.speakers, project.virtualMicrophones],
   );
   const flowEdges = useMemo<Edge[]>(
     () =>
@@ -199,10 +227,19 @@ export function GraphEditor() {
               setNodeType(event.currentTarget.value as GraphNodeType)
             }
           >
-            {graphNodeTypes.map((type) => (
-              <option key={type} value={type}>
-                {graphNodeLabels[type]}
-              </option>
+            {graphNodeGroups.map((group) => (
+              <optgroup key={group.category} label={group.label}>
+                {graphNodeTypes
+                  .filter(
+                    (type) =>
+                      graphNodeDefinitions[type].category === group.category,
+                  )
+                  .map((type) => (
+                    <option key={type} value={type}>
+                      {graphNodeLabels[type]}
+                    </option>
+                  ))}
+              </optgroup>
             ))}
           </select>
         </label>
@@ -221,6 +258,8 @@ export function GraphEditor() {
             : `接続エラー: ${graphErrors.length}件`}
         </span>
       </div>
+
+      <SpatialIoGuide onSelectNode={setSelectedNodeId} />
 
       <div className="graph-canvas">
         <ReactFlow
@@ -281,44 +320,125 @@ export function GraphEditor() {
         ) : (
           <div className="graph-node-inspector">
             <h3>{graphNodeLabels[selectedNode.type]}</h3>
+            {selectedNode.type === "SpeakerOutput" ? (
+              <p className="node-purpose">
+                シンセの音を、空間に置いたスピーカーへ送ります。
+              </p>
+            ) : selectedNode.type === "VirtualMicrophone" ? (
+              <p className="node-purpose">
+                部屋で拾った音を、ここからシンセの流れへ戻します。
+              </p>
+            ) : null}
             {Object.entries(selectedNode.params).map(([parameter, current]) => (
               <label key={parameter}>
                 {parameterLabel(parameter)}
-                <input
-                  aria-label={parameterLabel(parameter)}
-                  checked={
-                    typeof current === "boolean" ? current : undefined
-                  }
-                  type={
-                    typeof current === "boolean"
-                      ? "checkbox"
-                      : typeof current === "number"
-                        ? "number"
-                        : "text"
-                  }
-                  value={
-                    typeof current === "boolean" ? undefined : String(current)
-                  }
-                  onChange={(event) => {
-                    const value = parameterFromInput(
-                      current,
-                      event.currentTarget.value,
-                      event.currentTarget.checked,
-                    );
-                    executeProjectCommand(
-                      setGraphNodeParameter(
+                {selectedNode.type === "SpeakerOutput" &&
+                parameter === "speakerId" ? (
+                  <select
+                    aria-label={parameterLabel(parameter)}
+                    value={String(current)}
+                    onChange={(event) => {
+                      const value = event.currentTarget.value;
+                      executeProjectCommand(
+                        setGraphNodeParameter(
+                          selectedNode.id,
+                          parameter,
+                          value,
+                        ),
+                      );
+                      audioEngine.setNodeParameter(
                         selectedNode.id,
                         parameter,
                         value,
-                      ),
-                    );
-                    audioEngine.setNodeParameter(
-                      selectedNode.id,
-                      parameter,
-                      value,
-                    );
-                  }}
-                />
+                      );
+                    }}
+                  >
+                    {!project.speakers.some(
+                      (speaker) => speaker.id === current,
+                    ) ? (
+                      <option value={String(current)}>
+                        出力先が見つかりません
+                      </option>
+                    ) : null}
+                    {project.speakers.map((speaker) => (
+                      <option key={speaker.id} value={speaker.id}>
+                        {speaker.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : selectedNode.type === "VirtualMicrophone" &&
+                  parameter === "microphoneId" ? (
+                  <select
+                    aria-label={parameterLabel(parameter)}
+                    value={String(current)}
+                    onChange={(event) => {
+                      const value = event.currentTarget.value;
+                      executeProjectCommand(
+                        setGraphNodeParameter(
+                          selectedNode.id,
+                          parameter,
+                          value,
+                        ),
+                      );
+                      audioEngine.setNodeParameter(
+                        selectedNode.id,
+                        parameter,
+                        value,
+                      );
+                    }}
+                  >
+                    {!project.virtualMicrophones.some(
+                      (microphone) => microphone.id === current,
+                    ) ? (
+                      <option value={String(current)}>
+                        入力元が見つかりません
+                      </option>
+                    ) : null}
+                    {project.virtualMicrophones.map((microphone) => (
+                      <option key={microphone.id} value={microphone.id}>
+                        {microphone.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    aria-label={parameterLabel(parameter)}
+                    checked={
+                      typeof current === "boolean" ? current : undefined
+                    }
+                    type={
+                      typeof current === "boolean"
+                        ? "checkbox"
+                        : typeof current === "number"
+                          ? "number"
+                          : "text"
+                    }
+                    value={
+                      typeof current === "boolean"
+                        ? undefined
+                        : String(current)
+                    }
+                    onChange={(event) => {
+                      const value = parameterFromInput(
+                        current,
+                        event.currentTarget.value,
+                        event.currentTarget.checked,
+                      );
+                      executeProjectCommand(
+                        setGraphNodeParameter(
+                          selectedNode.id,
+                          parameter,
+                          value,
+                        ),
+                      );
+                      audioEngine.setNodeParameter(
+                        selectedNode.id,
+                        parameter,
+                        value,
+                      );
+                    }}
+                  />
+                )}
               </label>
             ))}
             {selectedNode.type === "AudioFile" ? (

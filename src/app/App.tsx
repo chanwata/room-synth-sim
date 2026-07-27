@@ -20,7 +20,9 @@ import {
 import { useAutosave } from "../project-io/autosave/useAutosave";
 import { useUndoRedoShortcuts } from "../editor/controls/useUndoRedoShortcuts";
 import { useAppStore, type AppMode } from "../store/appStore";
+import type { ProjectPreset } from "../domain/project/presets";
 import { FirstRunGuide } from "./FirstRunGuide";
+import { PresetLibrary } from "./PresetLibrary";
 import {
   audioStatusLabels,
   modeCopy,
@@ -32,6 +34,9 @@ const modes = (Object.keys(modeCopy) as AppMode[]).map((id) => ({
   ...modeCopy[id],
 }));
 
+const presetRecoveryStorageKey =
+  "room-synth-preset-recovery-project-id";
+
 type OperationState =
   | "idle"
   | "working"
@@ -41,6 +46,7 @@ type OperationState =
   | "exported"
   | "imported"
   | "recovered"
+  | "preset"
   | "error";
 
 export function App() {
@@ -52,6 +58,7 @@ export function App() {
   const setEmergencyMuted = useAppStore((state) => state.setEmergencyMuted);
   const project = useAppStore((state) => state.project);
   const replaceProject = useAppStore((state) => state.replaceProject);
+  const setEditorTab = useAppStore((state) => state.setEditorTab);
   const setGraphErrors = useAppStore((state) => state.setGraphErrors);
   const assetData = useAppStore((state) => state.assetData);
   const setAssetData = useAppStore((state) => state.setAssetData);
@@ -59,6 +66,13 @@ export function App() {
   const [guideOpen, setGuideOpen] = useState(
     () =>
       window.localStorage?.getItem("room-synth-guide-dismissed") !== "true",
+  );
+  const [presetLibraryOpen, setPresetLibraryOpen] = useState(false);
+  const [presetRecoveryProjectId, setPresetRecoveryProjectId] = useState<
+    string | null
+  >(
+    () =>
+      window.localStorage?.getItem(presetRecoveryStorageKey) ?? null,
   );
   const importInputRef = useRef<HTMLInputElement>(null);
   const [diagnostics, setDiagnostics] = useState<AudioDiagnostics>({
@@ -84,7 +98,13 @@ export function App() {
 
   const openGuide = () => {
     window.localStorage?.removeItem("room-synth-guide-dismissed");
+    setPresetLibraryOpen(false);
     setGuideOpen(true);
+  };
+
+  const openPresetLibrary = () => {
+    setGuideOpen(false);
+    setPresetLibraryOpen(true);
   };
 
   useEffect(
@@ -194,11 +214,17 @@ export function App() {
   const recoverProject = async () => {
     setOperation("working");
     try {
-      const recovered = await loadLatestRecoverySnapshot(project.id);
+      const recovered = await loadLatestRecoverySnapshot(
+        presetRecoveryProjectId ?? project.id,
+      );
       if (recovered === undefined) {
         throw new Error("No recovery snapshot exists.");
       }
       replaceProject(recovered);
+      if (presetRecoveryProjectId !== null) {
+        window.localStorage?.removeItem(presetRecoveryStorageKey);
+        setPresetRecoveryProjectId(null);
+      }
       setOperation("recovered");
     } catch {
       setOperation("error");
@@ -214,6 +240,28 @@ export function App() {
       }
       replaceProject(loadedProject);
       setOperation("loaded");
+    } catch {
+      setOperation("error");
+    }
+  };
+
+  const loadPreset = async (preset: ProjectPreset) => {
+    setOperation("working");
+    try {
+      await saveRecoverySnapshot(project);
+      window.localStorage?.setItem(
+        presetRecoveryStorageKey,
+        project.id,
+      );
+      setPresetRecoveryProjectId(project.id);
+      const nextProject = preset.createProject();
+      replaceProject(nextProject);
+      setAssetData({});
+      setMode("edit");
+      setEditorTab("spatial");
+      setPresetLibraryOpen(false);
+      await saveProject(nextProject);
+      setOperation("preset");
     } catch {
       setOperation("error");
     }
@@ -264,6 +312,18 @@ export function App() {
           ))}
         </nav>
         <div className="project-toolbar">
+          <button
+            aria-expanded={presetLibraryOpen}
+            className="preset-button"
+            type="button"
+            onClick={() =>
+              presetLibraryOpen
+                ? setPresetLibraryOpen(false)
+                : openPresetLibrary()
+            }
+          >
+            セット例
+          </button>
           <button className="help-button" type="button" onClick={openGuide}>
             ？ 使い方
           </button>
@@ -305,12 +365,20 @@ export function App() {
         <h2>{currentMode?.description}</h2>
       </div>
 
+      {presetLibraryOpen ? (
+        <PresetLibrary
+          onClose={() => setPresetLibraryOpen(false)}
+          onSelect={(preset) => void loadPreset(preset)}
+        />
+      ) : null}
+
       {guideOpen ? (
         <FirstRunGuide
           audioStatus={audioStatus}
           mode={mode}
           onClose={closeGuide}
           onOpenEditor={() => setMode("edit")}
+          onOpenPresets={openPresetLibrary}
           onOpenPreview={() => setMode("preview")}
           onStartAudio={() => void startAudio()}
         />

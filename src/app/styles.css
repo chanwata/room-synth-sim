@@ -288,6 +288,12 @@ button:hover {
   color: #c7efda;
 }
 
+.project-toolbar .preset-button {
+  border-color: rgb(255 196 93 / 42%);
+  color: #ffe0a8;
+  background: rgb(141 94 22 / 16%);
+}
+
 .project-toolbar output {
   min-width: 8.2rem;
   color: #81998d;
@@ -317,6 +323,113 @@ button:hover {
   color: #91a89d;
   font-size: clamp(0.85rem, 1.6vw, 1.05rem);
   font-weight: 430;
+}
+
+.preset-library {
+  width: min(1280px, 100%);
+  margin: 0 auto 1rem;
+  padding: clamp(1rem, 2.4vw, 1.6rem);
+  border: 1px solid rgb(255 196 93 / 28%);
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(circle at 8% 0%, rgb(197 126 30 / 15%), transparent 24rem),
+    rgb(10 18 15 / 92%);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 20%);
+}
+
+.preset-library-header {
+  display: flex;
+  margin-bottom: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.preset-library-header h2 {
+  margin-bottom: 0.4rem;
+  font-size: clamp(1.25rem, 2vw, 1.8rem);
+  font-weight: 520;
+  letter-spacing: -0.035em;
+}
+
+.preset-library-header p:last-child {
+  margin-bottom: 0;
+  color: #91a79c;
+  font-size: 0.76rem;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.preset-card {
+  display: flex;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid rgb(255 216 147 / 13%);
+  border-radius: 0.9rem;
+  flex-direction: column;
+  background: rgb(255 222 166 / 4%);
+}
+
+.preset-card h3 {
+  margin: 0.7rem 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.preset-card > p {
+  min-height: 3.4rem;
+  margin-bottom: 0.75rem;
+  color: #92a69c;
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+.preset-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.preset-tags span {
+  padding: 0.2rem 0.4rem;
+  border-radius: 999px;
+  color: #dfbd7b;
+  background: rgb(255 196 93 / 10%);
+  font-size: 0.58rem;
+}
+
+.preset-flow {
+  display: flex;
+  min-height: 4.2rem;
+  margin-bottom: 0.85rem;
+  padding: 0.6rem;
+  border-radius: 0.65rem;
+  flex-direction: column;
+  gap: 0.2rem;
+  background: rgb(0 0 0 / 18%);
+}
+
+.preset-flow span {
+  color: #778d82;
+  font-size: 0.58rem;
+}
+
+.preset-flow strong {
+  color: #cbdcd1;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.preset-card .preset-load-button {
+  width: 100%;
+  margin-top: auto;
+  border-color: rgb(255 196 93 / 30%);
+  border-radius: 0.65rem;
+  color: #f8d89d;
+  font-size: 0.68rem;
 }
 
 .first-run-guide {
@@ -515,6 +628,7 @@ button:hover {
   min-height: min(64vh, 720px);
   grid-template:
     "toolbar toolbar" auto
+    "guide guide" auto
     "canvas inspector" 1fr /
     minmax(0, 1fr) 19rem;
   border-top: 1px solid rgb(190 255 215 / 10%);
@@ -558,6 +672,179 @@ button:hover {
   color: #ff8e7b;
 }
 
+.spatial-io-guide {
+  display: grid;
+  grid-area: guide;
+  padding: 0.75rem;
+  grid-template-columns: minmax(18rem, 0.7fr) minmax(26rem, 1.3fr);
+  gap: 0.75rem;
+  border-bottom: 1px solid rgb(190 255 215 / 10%);
+  background:
+    linear-gradient(90deg, rgb(118 178 140 / 5%), transparent),
+    #09120f;
+}
+
+.signal-flow-explainer {
+  padding: 0.75rem;
+  border: 1px solid rgb(142 240 180 / 13%);
+  border-radius: 0.8rem;
+}
+
+.signal-flow-explainer ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  list-style: none;
+}
+
+.signal-flow-explainer li {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.signal-flow-explainer li > span {
+  display: grid;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 999px;
+  color: #0a1710;
+  background: #8de7ae;
+  font-size: 0.6rem;
+  font-weight: 750;
+}
+
+.signal-flow-explainer li div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.signal-flow-explainer strong {
+  color: #d8e9de;
+  font-size: 0.67rem;
+}
+
+.signal-flow-explainer small {
+  color: #789085;
+  font-size: 0.57rem;
+  line-height: 1.4;
+}
+
+.io-binding-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.io-binding-group {
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid rgb(190 255 215 / 10%);
+  border-radius: 0.8rem;
+  background: rgb(193 255 216 / 3%);
+}
+
+.io-binding-group > header {
+  display: flex;
+  margin-bottom: 0.45rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.io-binding-group > header strong {
+  font-size: 0.69rem;
+}
+
+.io-binding-group > header span {
+  color: #71887c;
+  font-size: 0.56rem;
+}
+
+.io-binding-group > .muted-copy {
+  margin-bottom: 0;
+  font-size: 0.62rem;
+}
+
+.io-binding-row {
+  display: grid;
+  padding: 0.4rem 0;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.4rem;
+  border-top: 1px solid rgb(190 255 215 / 7%);
+}
+
+.io-binding-row:first-of-type {
+  border-top: 0;
+}
+
+.io-binding-row > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.io-binding-row > div strong {
+  overflow: hidden;
+  font-size: 0.64rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.io-binding-row > div small {
+  color: #778d82;
+  font-size: 0.54rem;
+}
+
+.io-binding-row button {
+  padding: 0.38rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.55rem;
+}
+
+.io-icon {
+  display: grid;
+  width: 1.6rem;
+  height: 1.6rem;
+  place-items: center;
+  border-radius: 0.45rem;
+  font-size: 0.75rem;
+}
+
+.speaker-io-icon {
+  background: rgb(255 196 93 / 12%);
+}
+
+.microphone-io-icon {
+  background: rgb(114 183 255 / 12%);
+}
+
+.io-status {
+  padding: 0.18rem 0.35rem;
+  border-radius: 999px;
+  font-size: 0.52rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.io-status.connected {
+  color: #9af0ba;
+  background: rgb(79 182 116 / 14%);
+}
+
+.io-status.needs-connection {
+  color: #f0be72;
+  background: rgb(220 141 24 / 12%);
+}
+
 .graph-canvas {
   grid-area: canvas;
   min-width: 0;
@@ -598,6 +885,13 @@ button:hover {
 .graph-node-inspector h3 {
   margin-bottom: 0.8rem;
   font-size: 1rem;
+}
+
+.graph-node-inspector .node-purpose {
+  margin: -0.35rem 0 0.8rem;
+  color: #92aa9e;
+  font-size: 0.66rem;
+  line-height: 1.55;
 }
 
 .graph-node-inspector label {
@@ -1059,6 +1353,38 @@ button:hover {
   border-left: 1px solid rgb(190 255 215 / 12%);
 }
 
+.entity-io-status {
+  margin: 0.85rem 0;
+  padding: 0.75rem;
+  border: 1px solid rgb(190 255 215 / 11%);
+  border-radius: 0.75rem;
+  background: rgb(140 221 170 / 4%);
+}
+
+.entity-io-status > div {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.entity-io-status > div strong {
+  font-size: 0.72rem;
+}
+
+.entity-io-status p {
+  margin: 0.55rem 0;
+  color: #849a8f;
+  font-size: 0.64rem;
+  line-height: 1.5;
+}
+
+.entity-io-status button {
+  width: 100%;
+  padding: 0.48rem;
+  border-radius: 0.55rem;
+  font-size: 0.63rem;
+}
+
 .palette-buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1396,6 +1722,10 @@ select {
 }
 
 @media (max-width: 980px) {
+  .preset-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .first-run-guide {
     grid-template-columns: 1fr;
   }
@@ -1424,6 +1754,24 @@ select {
   }
 
   .analysis-drawer {
+    border-top: 1px solid rgb(190 255 215 / 10%);
+    border-left: 0;
+  }
+
+  .graph-workspace {
+    grid-template:
+      "toolbar" auto
+      "guide" auto
+      "canvas" minmax(32rem, 1fr)
+      "inspector" auto /
+      1fr;
+  }
+
+  .spatial-io-guide {
+    grid-template-columns: 1fr;
+  }
+
+  .graph-inspector {
     border-top: 1px solid rgb(190 255 215 / 10%);
     border-left: 0;
   }
@@ -1469,6 +1817,43 @@ select {
 
   .first-run-guide {
     padding: 1rem;
+  }
+
+  .preset-library-header {
+    flex-direction: column;
+  }
+
+  .preset-grid,
+  .io-binding-groups,
+  .signal-flow-explainer ol {
+    grid-template-columns: 1fr;
+  }
+
+  .io-binding-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .io-binding-row button {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .graph-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .graph-toolbar label {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .graph-toolbar select {
+    width: 100%;
+  }
+
+  .graph-status {
+    margin-left: 0;
   }
 
   .guide-steps li {

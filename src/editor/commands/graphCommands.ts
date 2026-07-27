@@ -26,9 +26,14 @@ export function replaceSynthGraph(graph: SynthGraph): ProjectCommand {
 export function addGraphNode(
   type: GraphNodeType,
   position: Vec2,
+  initialParams: Readonly<Record<string, GraphParameterValue>> = {},
 ): { command: ProjectCommand; nodeId: string } {
   const nodeId = `${type.toLowerCase()}-${globalThis.crypto.randomUUID()}`;
-  const node = createGraphNode(type, nodeId, position);
+  const createdNode = createGraphNode(type, nodeId, position);
+  const node = {
+    ...createdNode,
+    params: { ...createdNode.params, ...initialParams },
+  };
   return {
     nodeId,
     command: graphCommand((graph) => ({
