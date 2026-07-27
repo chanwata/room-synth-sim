@@ -6,6 +6,12 @@ describe("AudioWorklet protocol", () => {
     expect(
       isWorkletToMainMessage({ type: "pong", requestId: "ping-0" }),
     ).toBe(true);
+    expect(
+      isWorkletToMainMessage({
+        type: "rendered",
+        requestId: "render-0",
+      }),
+    ).toBe(true);
   });
 
   it("rejects an unknown message", () => {

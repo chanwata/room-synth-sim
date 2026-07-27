@@ -11,6 +11,7 @@ import {
 } from "../compiler/compileGraph";
 
 const PING_TIMEOUT_MS = 2_000;
+const RENDER_TIMEOUT_MS = 2_000;
 
 export interface AudioDiagnostics {
   peak: number;
@@ -18,7 +19,7 @@ export interface AudioDiagnostics {
   cpuLoad: number;
   dropoutCount: number;
   fault: {
-    code: "NON_FINITE_SAMPLE" | "EXCESSIVE_SIGNAL";
+    code: "NON_FINITE_SAMPLE" | "EXCESSIVE_SIGNAL" | "PROCESSOR_ERROR";
     message: string;
   } | null;
 }
@@ -28,6 +29,7 @@ class AudioEngineFacade {
   private workletNode: AudioWorkletNode | null = null;
   private masterGain: GainNode | null = null;
   private pingSequence = 0;
+  private renderSequence = 0;
   private diagnostics: AudioDiagnostics = {
     peak: 0,
     rms: 0,
@@ -52,6 +54,16 @@ class AudioEngineFacade {
       const masterGain = context.createGain();
       masterGain.gain.value = 0;
 
+      workletNode.addEventListener("processorerror", () => {
+        this.diagnostics = {
+          ...this.diagnostics,
+          fault: {
+            code: "PROCESSOR_ERROR",
+            message: "AudioWorklet processor stopped unexpectedly.",
+          },
+        };
+        this.notifyDiagnostics();
+      });
       workletNode.connect(masterGain);
       masterGain.connect(context.destination);
       workletNode.port.onmessage = (event: MessageEvent<unknown>) => {
@@ -130,6 +142,40 @@ class AudioEngineFacade {
       workletNode.port.addEventListener("message", handleMessage);
       workletNode.port.start();
       this.postMessage({ type: "ping", requestId });
+    });
+  }
+
+  async waitForRender(): Promise<void> {
+    const workletNode = this.workletNode;
+    if (workletNode === null) {
+      throw new Error("Audio engine has not started.");
+    }
+
+    const requestId = `render-${this.renderSequence}`;
+    this.renderSequence += 1;
+
+    await new Promise<void>((resolve, reject) => {
+      const timeoutId = window.setTimeout(() => {
+        workletNode.port.removeEventListener("message", handleMessage);
+        reject(new Error("AudioWorklet render timed out."));
+      }, RENDER_TIMEOUT_MS);
+
+      const handleMessage = (event: MessageEvent<unknown>) => {
+        const message = event.data;
+        if (
+          isWorkletToMainMessage(message) &&
+          message.type === "rendered" &&
+          message.requestId === requestId
+        ) {
+          window.clearTimeout(timeoutId);
+          workletNode.port.removeEventListener("message", handleMessage);
+          resolve();
+        }
+      };
+
+      workletNode.port.addEventListener("message", handleMessage);
+      workletNode.port.start();
+      this.postMessage({ type: "render-check", requestId });
     });
   }
 
