@@ -50,7 +50,7 @@ export function createDefaultPerformanceLayout(): PerformanceLayout {
       {
         id: "control-frequency",
         type: "knob",
-        label: "Tone",
+        label: "音の高さ",
         value: 0.35,
         mapping: {
           nodeId: "oscillator-1",
@@ -64,7 +64,7 @@ export function createDefaultPerformanceLayout(): PerformanceLayout {
       {
         id: "control-gain",
         type: "fader",
-        label: "Level",
+        label: "音量",
         value: 0.7,
         mapping: {
           nodeId: "gain-1",

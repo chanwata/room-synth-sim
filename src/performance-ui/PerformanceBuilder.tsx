@@ -13,6 +13,12 @@ import {
   updatePerformanceControl,
 } from "../editor/commands/performanceCommands";
 import { useAppStore } from "../store/appStore";
+import {
+  controlTypeLabels,
+  graphNodeLabels,
+  mappingCurveLabels,
+  parameterLabel,
+} from "../app/localization";
 
 const controlTypes: PerformanceControlType[] = [
   "knob",
@@ -88,7 +94,7 @@ function PerformanceControlView({
     >
       <header>
         <span>{control.label}</span>
-        <small>{control.type}</small>
+        <small>{controlTypeLabels[control.type]}</small>
       </header>
       {control.type === "knob" || control.type === "fader" ? (
         <input
@@ -141,7 +147,7 @@ function PerformanceControlView({
             applyValue(control.value >= 0.5 ? 0 : 1);
           }}
         >
-          {control.value >= 0.5 ? "On" : "Off"}
+          {control.value >= 0.5 ? "オン" : "オフ"}
         </button>
       ) : null}
       {control.type === "trigger" ? (
@@ -153,7 +159,7 @@ function PerformanceControlView({
             window.setTimeout(() => applyValue(0, undefined, "change"), 80);
           }}
         >
-          Trigger
+          実行
         </button>
       ) : null}
       <output>{control.value.toFixed(3)}</output>
@@ -180,7 +186,7 @@ function MappingEditor({
             key: `${node.id}:${parameter}`,
             nodeId: node.id,
             parameter,
-            label: `${node.type} · ${parameter}`,
+            label: `${graphNodeLabels[node.type]} · ${parameterLabel(parameter)}`,
           })),
       ),
     [graph.nodes],
@@ -190,7 +196,7 @@ function MappingEditor({
     <fieldset className="mapping-editor">
       <legend>{title}</legend>
       <label>
-        Target
+        動かす値
         <select
           value={
             mapping === undefined
@@ -208,7 +214,7 @@ function MappingEditor({
             );
           }}
         >
-          <option value="">Unmapped</option>
+          <option value="">未接続</option>
           {numericTargets.map((target) => (
             <option key={target.key} value={target.key}>
               {target.label}
@@ -220,7 +226,7 @@ function MappingEditor({
         <>
           <div className="field-grid">
             <label>
-              Min
+              最小
               <input
                 type="number"
                 value={mapping.minimum}
@@ -233,7 +239,7 @@ function MappingEditor({
               />
             </label>
             <label>
-              Max
+              最大
               <input
                 type="number"
                 value={mapping.maximum}
@@ -247,7 +253,7 @@ function MappingEditor({
             </label>
           </div>
           <label>
-            Curve
+            変化のカーブ
             <select
               value={mapping.curve}
               onChange={(event) =>
@@ -257,12 +263,15 @@ function MappingEditor({
                 })
               }
             >
-              <option value="linear">Linear</option>
-              <option value="exponential">Exponential</option>
+              {Object.entries(mappingCurveLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
             </select>
           </label>
           <label>
-            Smoothing (ms)
+            なめらかさ (ms)
             <input
               min="0"
               type="number"
@@ -309,7 +318,7 @@ export function PerformanceBuilder({ embedded = false }: { embedded?: boolean })
       {!embedded ? (
         <div className="performance-toolbar">
           <select
-            aria-label="Performance control type"
+            aria-label="追加する演奏コントロール"
             value={newControlType}
             onChange={(event) =>
               setNewControlType(
@@ -318,7 +327,9 @@ export function PerformanceBuilder({ embedded = false }: { embedded?: boolean })
             }
           >
             {controlTypes.map((type) => (
-              <option key={type}>{type}</option>
+              <option key={type} value={type}>
+                {controlTypeLabels[type]}
+              </option>
             ))}
           </select>
           <button
@@ -329,10 +340,10 @@ export function PerformanceBuilder({ embedded = false }: { embedded?: boolean })
               setSelectedControlId(result.controlId);
             }}
           >
-            Add control
+            コントロールを追加
           </button>
           <span>
-            Performer: {performer?.name ?? "select or add a performer"}
+            演奏者: {performer?.name ?? "空間画面で演奏者を追加してください"}
           </span>
         </div>
       ) : null}
@@ -351,10 +362,11 @@ export function PerformanceBuilder({ embedded = false }: { embedded?: boolean })
 
       {!embedded && selected !== undefined ? (
         <aside className="performance-inspector">
-          <p className="eyebrow">Control mapping</p>
+          <p className="eyebrow">コントロールの設定</p>
           <label>
-            Label
+            表示名
             <input
+              aria-label="表示名"
               value={selected.label}
               onChange={(event) =>
                 executeProjectCommand(
@@ -367,7 +379,7 @@ export function PerformanceBuilder({ embedded = false }: { embedded?: boolean })
           </label>
           <MappingEditor
             mapping={selected.mapping}
-            title={selected.type === "xy" ? "X mapping" : "Mapping"}
+            title={selected.type === "xy" ? "X方向の接続" : "値の接続"}
             onChange={(mapping) =>
               executeProjectCommand(
                 updatePerformanceControl(selected.id, { mapping }),
@@ -377,7 +389,7 @@ export function PerformanceBuilder({ embedded = false }: { embedded?: boolean })
           {selected.type === "xy" ? (
             <MappingEditor
               mapping={selected.secondaryMapping}
-              title="Y mapping"
+              title="Y方向の接続"
               onChange={(secondaryMapping) =>
                 executeProjectCommand(
                   updatePerformanceControl(selected.id, { secondaryMapping }),
@@ -393,7 +405,7 @@ export function PerformanceBuilder({ embedded = false }: { embedded?: boolean })
               setSelectedControlId(null);
             }}
           >
-            Delete control
+            コントロールを削除
           </button>
         </aside>
       ) : null}

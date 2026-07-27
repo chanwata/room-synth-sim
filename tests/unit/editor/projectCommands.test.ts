@@ -33,7 +33,9 @@ describe("project editor commands", () => {
 
   it("keeps wall material assignments when a room vertex moves", () => {
     const project = projectFixture();
-    const glass = project.materials.find((material) => material.name === "Glass");
+    const glass = project.materials.find(
+      (material) => material.id === "material-glass",
+    );
     const wall = project.room.walls[0];
     expect(glass).toBeDefined();
     expect(wall).toBeDefined();

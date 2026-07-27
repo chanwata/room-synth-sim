@@ -20,29 +20,17 @@ import {
 import { useAutosave } from "../project-io/autosave/useAutosave";
 import { useUndoRedoShortcuts } from "../editor/controls/useUndoRedoShortcuts";
 import { useAppStore, type AppMode } from "../store/appStore";
+import { FirstRunGuide } from "./FirstRunGuide";
+import {
+  audioStatusLabels,
+  modeCopy,
+  operationLabels,
+} from "./localization";
 
-const modes: ReadonlyArray<{ id: AppMode; label: string; description: string }> = [
-  {
-    id: "edit",
-    label: "Edit",
-    description: "Room, entities, graph, and history editing workspace.",
-  },
-  {
-    id: "preview",
-    label: "Preview",
-    description: "Compact movement and listening preview.",
-  },
-  {
-    id: "experience",
-    label: "Experience",
-    description: "Full-screen listening and analysis experience.",
-  },
-  {
-    id: "developer",
-    label: "Developer",
-    description: "Audio paths, meters, runtime state, and diagnostics.",
-  },
-];
+const modes = (Object.keys(modeCopy) as AppMode[]).map((id) => ({
+  id,
+  ...modeCopy[id],
+}));
 
 type OperationState =
   | "idle"
@@ -68,6 +56,10 @@ export function App() {
   const assetData = useAppStore((state) => state.assetData);
   const setAssetData = useAppStore((state) => state.setAssetData);
   const [operation, setOperation] = useState<OperationState>("idle");
+  const [guideOpen, setGuideOpen] = useState(
+    () =>
+      window.localStorage?.getItem("room-synth-guide-dismissed") !== "true",
+  );
   const importInputRef = useRef<HTMLInputElement>(null);
   const [diagnostics, setDiagnostics] = useState<AudioDiagnostics>({
     peak: 0,
@@ -84,6 +76,16 @@ export function App() {
 
   const currentMode =
     modes.find((candidate) => candidate.id === mode) ?? modes[0];
+
+  const closeGuide = () => {
+    window.localStorage?.setItem("room-synth-guide-dismissed", "true");
+    setGuideOpen(false);
+  };
+
+  const openGuide = () => {
+    window.localStorage?.removeItem("room-synth-guide-dismissed");
+    setGuideOpen(true);
+  };
 
   useEffect(
     () =>
@@ -220,15 +222,20 @@ export function App() {
     <div className={`app-shell mode-${mode}`}>
       <header className="topbar">
         <div>
-          <p className="eyebrow">Spatial instrument laboratory</p>
+          <p className="eyebrow">空間を演奏するシミュレーター</p>
           <h1>Room Synth</h1>
         </div>
         <div className="audio-controls">
           <span className={`status status-${audioStatus}`}>
-            Audio: {audioStatus}
+            音声: {audioStatusLabels[audioStatus]}
           </span>
-          <button className="button-secondary" type="button" onClick={startAudio}>
-            Start Audio
+          <button
+            className="audio-start-button"
+            disabled={audioStatus === "starting"}
+            type="button"
+            onClick={startAudio}
+          >
+            {audioStatus === "ready" ? "音声オン ✓" : "音声をオンにする"}
           </button>
           <button
             aria-pressed={emergencyMuted}
@@ -236,13 +243,13 @@ export function App() {
             type="button"
             onClick={emergencyStop}
           >
-            Emergency Stop
+            緊急停止
           </button>
         </div>
       </header>
 
       <div className="app-navigation">
-        <nav aria-label="Application modes" className="mode-tabs">
+        <nav aria-label="使い方を選ぶ" className="mode-tabs">
           {modes.map((candidate) => (
             <button
               aria-current={candidate.id === mode ? "page" : undefined}
@@ -256,24 +263,27 @@ export function App() {
           ))}
         </nav>
         <div className="project-toolbar">
+          <button className="help-button" type="button" onClick={openGuide}>
+            ？ 使い方
+          </button>
           <button type="button" onClick={saveCurrentProject}>
-            Save
+            保存
           </button>
           <button type="button" onClick={loadCurrentProject}>
-            Load
+            読み込み
           </button>
           <button type="button" onClick={exportPackage}>
-            Export .roomsynth
+            ファイルに書き出す
           </button>
           <button type="button" onClick={() => importInputRef.current?.click()}>
-            Import
+            ファイルを読み込む
           </button>
           <button type="button" onClick={recoverProject}>
-            Recover
+            復元
           </button>
           <input
             accept=".roomsynth,application/zip"
-            aria-label="Import roomsynth package"
+            aria-label="Room Synthファイルを読み込む"
             className="file-input"
             ref={importInputRef}
             type="file"
@@ -285,14 +295,25 @@ export function App() {
               event.currentTarget.value = "";
             }}
           />
-          <output aria-live="polite">Storage: {operation}</output>
+          <output aria-live="polite">{operationLabels[operation]}</output>
         </div>
       </div>
 
       <div className="mode-heading">
-        <p className="eyebrow">{currentMode?.label} mode</p>
+        <p className="eyebrow">{currentMode?.label}</p>
         <h2>{currentMode?.description}</h2>
       </div>
+
+      {guideOpen ? (
+        <FirstRunGuide
+          audioStatus={audioStatus}
+          mode={mode}
+          onClose={closeGuide}
+          onOpenEditor={() => setMode("edit")}
+          onOpenPreview={() => setMode("preview")}
+          onStartAudio={() => void startAudio()}
+        />
+      ) : null}
 
       <main className={`workspace workspace-${mode}`}>
         {mode === "edit" ? <EditorWorkspace paths={paths} /> : null}
@@ -301,46 +322,46 @@ export function App() {
         {mode === "developer" ? (
           <section className="developer-workspace">
             <div className="diagnostic-card">
-              <p className="eyebrow">AudioWorklet</p>
-              <strong>{audioStatus}</strong>
-              <span>Emergency mute: {emergencyMuted ? "engaged" : "clear"}</span>
+              <p className="eyebrow">音声エンジン</p>
+              <strong>{audioStatusLabels[audioStatus]}</strong>
+              <span>緊急停止: {emergencyMuted ? "作動中" : "解除"}</span>
             </div>
             <div className="diagnostic-card">
-              <p className="eyebrow">Runtime meter</p>
+              <p className="eyebrow">実行時メーター</p>
               <strong>{diagnostics.peak.toFixed(3)}</strong>
               <span>
                 RMS {diagnostics.rms.toFixed(3)} · CPU{" "}
-                {(diagnostics.cpuLoad * 100).toFixed(1)}% · dropouts{" "}
+                {(diagnostics.cpuLoad * 100).toFixed(1)}% · 音切れ{" "}
                 {diagnostics.dropoutCount}
               </span>
               <span>
-                Fault{" "}
+                障害:{" "}
                 {diagnostics.fault === null
-                  ? "none"
+                  ? "なし"
                   : `${diagnostics.fault.code}: ${diagnostics.fault.message}`}
               </span>
             </div>
             <div className="diagnostic-card">
-              <p className="eyebrow">Scene</p>
+              <p className="eyebrow">シーン</p>
               <strong>
                 {project.speakers.length} /{" "}
                 {project.virtualMicrophones.length} / {project.bodies.length}
               </strong>
-              <span>speakers / microphones / bodies</span>
+              <span>スピーカー / 仮想マイク / 人</span>
             </div>
             <div className="diagnostic-card">
-              <p className="eyebrow">Acoustic paths</p>
+              <p className="eyebrow">音の経路</p>
               <strong>{paths.length}</strong>
-              <span>independent ear paths</span>
+              <span>左右の耳へ届く経路</span>
             </div>
             <div className="developer-paths">
               {paths.map((path) => (
                 <div key={path.id}>
                   <code>{path.id}</code>
                   <span>{(path.delaySeconds * 1_000).toFixed(2)} ms</span>
-                  <span>gain {path.gain.toFixed(4)}</span>
+                  <span>音量 {path.gain.toFixed(4)}</span>
                   <span>
-                    walls {path.crossedWallIds.length} · bodies{" "}
+                    壁 {path.crossedWallIds.length} · 人{" "}
                     {path.occludingBodyIds.length}
                   </span>
                 </div>

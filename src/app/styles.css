@@ -101,6 +101,24 @@ button:hover {
   background: rgb(137 31 20 / 32%);
 }
 
+.audio-start-button,
+.guide-action {
+  border-color: rgb(142 240 180 / 52%);
+  color: #effff4;
+  background: rgb(39 138 80 / 36%);
+}
+
+.audio-start-button:hover,
+.guide-action:hover {
+  background: rgb(52 168 99 / 46%);
+}
+
+.audio-start-button:disabled,
+.guide-action:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .status {
   color: #a3b9ad;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -242,6 +260,7 @@ button:hover {
   margin-inline: auto;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 1rem;
 }
 
@@ -255,7 +274,18 @@ button:hover {
 .experience-toolbar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.55rem;
+}
+
+.project-toolbar button {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.74rem;
+}
+
+.project-toolbar .help-button {
+  border-color: rgb(159 223 184 / 34%);
+  color: #c7efda;
 }
 
 .project-toolbar output {
@@ -287,6 +317,126 @@ button:hover {
   color: #91a89d;
   font-size: clamp(0.85rem, 1.6vw, 1.05rem);
   font-weight: 430;
+}
+
+.first-run-guide {
+  display: grid;
+  width: min(1280px, 100%);
+  margin: 0 auto 1rem;
+  padding: clamp(1rem, 2.4vw, 1.6rem);
+  grid-template-columns: minmax(13rem, 0.7fr) minmax(28rem, 1.3fr);
+  gap: 1.2rem 2rem;
+  border: 1px solid rgb(145 237 180 / 30%);
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(circle at 5% 0%, rgb(60 178 106 / 18%), transparent 20rem),
+    rgb(6 18 14 / 88%);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 18%);
+}
+
+.guide-introduction h2 {
+  max-width: 18ch;
+  margin-bottom: 0.65rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.8rem);
+  font-weight: 520;
+  letter-spacing: -0.035em;
+}
+
+.guide-introduction > p:last-child {
+  max-width: 32rem;
+  margin-bottom: 0;
+  color: #9bb1a5;
+  font-size: 0.83rem;
+  line-height: 1.65;
+}
+
+.guide-steps {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.guide-steps li {
+  display: grid;
+  min-height: 3.6rem;
+  padding: 0.55rem 0.65rem;
+  grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  border: 1px solid rgb(190 255 215 / 10%);
+  border-radius: 0.8rem;
+  background: rgb(195 255 218 / 3%);
+}
+
+.guide-steps li > span {
+  display: grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  place-items: center;
+  border: 1px solid rgb(142 240 180 / 38%);
+  border-radius: 999px;
+  color: #b8eccb;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.guide-steps li.complete > span {
+  color: #07120d;
+  background: #8de7ae;
+}
+
+.guide-steps li div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.guide-steps strong {
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.guide-steps small {
+  color: #82988d;
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.guide-steps button {
+  padding: 0.5rem 0.7rem;
+  font-size: 0.7rem;
+}
+
+.guide-steps kbd {
+  padding: 0.4rem 0.55rem;
+  border: 1px solid rgb(190 255 215 / 18%);
+  border-radius: 0.4rem;
+  color: #bfd3c7;
+  background: #0c1713;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.65rem;
+}
+
+.guide-footer {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+.guide-footer button {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.72rem;
+}
+
+.guide-footer .guide-dismiss {
+  border-color: transparent;
+  color: #82988d;
+  background: transparent;
 }
 
 .workspace {
@@ -323,6 +473,23 @@ button:hover {
   border-top: 1px solid rgb(190 255 215 / 10%);
   border-radius: 0;
   box-shadow: none;
+}
+
+.workspace-introduction {
+  display: flex;
+  padding: 0.65rem 1rem;
+  align-items: baseline;
+  gap: 0.75rem;
+  border-top: 1px solid rgb(190 255 215 / 8%);
+  color: #80978b;
+  background: rgb(160 239 188 / 3%);
+  font-size: 0.74rem;
+}
+
+.workspace-introduction strong {
+  flex: 0 0 auto;
+  color: #cce7d6;
+  font-size: 0.78rem;
 }
 
 .editor-tabs {
@@ -1066,6 +1233,13 @@ select {
   line-height: 1.55;
 }
 
+.panel-help {
+  margin-bottom: 0.8rem;
+  color: #758b80;
+  font-size: 0.7rem;
+  line-height: 1.55;
+}
+
 .property-readout div {
   display: flex;
   padding: 0.35rem 0;
@@ -1222,12 +1396,23 @@ select {
 }
 
 @media (max-width: 980px) {
+  .first-run-guide {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-footer {
+    grid-column: auto;
+  }
+
   .editor-workspace {
     grid-template-columns: 12rem minmax(0, 1fr);
   }
 
   .inspector-panel {
-    display: none;
+    display: block;
+    grid-column: 1 / -1;
+    border-top: 1px solid rgb(190 255 215 / 12%);
+    border-left: 0;
   }
 
   .experience-workspace {
@@ -1253,6 +1438,58 @@ select {
 
   .editor-workspace {
     grid-template-columns: 1fr;
+  }
+
+  .app-shell {
+    padding: 0.8rem;
+  }
+
+  .topbar {
+    gap: 1rem;
+  }
+
+  .audio-controls,
+  .project-toolbar {
+    width: 100%;
+  }
+
+  .audio-controls button {
+    flex: 1 1 auto;
+  }
+
+  .project-toolbar {
+    overflow: visible;
+    flex-wrap: wrap;
+  }
+
+  .project-toolbar output {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .first-run-guide {
+    padding: 1rem;
+  }
+
+  .guide-steps li {
+    grid-template-columns: 1.8rem minmax(0, 1fr);
+  }
+
+  .guide-steps li > button,
+  .guide-steps li > kbd {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .guide-footer {
+    justify-content: stretch;
+    flex-direction: column;
+  }
+
+  .workspace-introduction {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
   .palette-panel {

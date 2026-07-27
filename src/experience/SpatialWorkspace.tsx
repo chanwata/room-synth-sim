@@ -8,6 +8,7 @@ import {
 } from "../store/appStore";
 import { useMovementController } from "./controls/useMovementController";
 import { PerformanceBuilder } from "../performance-ui/PerformanceBuilder";
+import { bodyRoleLabels } from "../app/localization";
 
 const analysisLayerOrder = Object.keys(
   analysisLayerLabels,
@@ -67,37 +68,37 @@ export function SpatialWorkspace({
       }
     >
       <div className="experience-toolbar">
-        <div className="segmented-control" aria-label="Presentation mode">
+        <div className="segmented-control" aria-label="表示モード">
           <button
             aria-pressed={presentationMode === "listening"}
             type="button"
             onClick={() => setPresentationMode("listening")}
           >
-            Listening
+            聴く
           </button>
           <button
             aria-pressed={presentationMode === "analysis"}
             type="button"
             onClick={() => setPresentationMode("analysis")}
           >
-            Analysis
+            分析
           </button>
         </div>
         <label>
-          Monitor
+          試聴する人
           <select
             value={monitorBodyId ?? ""}
             onChange={(event) => setMonitorBodyId(event.currentTarget.value)}
           >
             {project.bodies.map((body) => (
               <option key={body.id} value={body.id}>
-                {body.name} · {body.role}
+                {body.name} · {bodyRoleLabels[body.role]}
               </option>
             ))}
           </select>
         </label>
         <span className="movement-help">
-          WASD · click-to-move · mouse-facing · M monitor
+          移動: WASDキー／部屋をクリック · 向き: マウス · 試聴切替: Mキー
         </span>
       </div>
 
@@ -117,7 +118,10 @@ export function SpatialWorkspace({
 
       {presentationMode === "analysis" ? (
         <aside className="analysis-drawer">
-          <p className="eyebrow">Analysis layers</p>
+          <p className="eyebrow">表示する分析</p>
+          <p className="panel-help">
+            音がどう届くかを重ねて表示します。
+          </p>
           <div className="layer-toggles">
             {analysisLayerOrder.map((layer) => (
               <label key={layer}>
@@ -130,14 +134,15 @@ export function SpatialWorkspace({
               </label>
             ))}
           </div>
-          <div className="path-readout" aria-label="Acoustic path readout">
+          <div className="path-readout" aria-label="音が届く経路の詳細">
             {visiblePaths.map((path) => (
               <div key={path.id}>
                 <strong>
-                  {path.ear.toUpperCase()} · {path.distanceMeters.toFixed(2)} m
+                  {path.ear === "left" ? "左耳" : "右耳"} ·{" "}
+                  {path.distanceMeters.toFixed(2)} m
                 </strong>
                 <span>
-                  {(path.delaySeconds * 1_000).toFixed(1)} ms · gain{" "}
+                  {(path.delaySeconds * 1_000).toFixed(1)} ms · 音量{" "}
                   {path.gain.toFixed(3)} · LPF{" "}
                   {Math.round(path.lowpassCutoffHz)} Hz
                 </span>

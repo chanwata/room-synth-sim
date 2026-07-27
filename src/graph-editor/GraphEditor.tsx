@@ -29,6 +29,10 @@ import {
 } from "../editor/commands/graphCommands";
 import { useAppStore } from "../store/appStore";
 import { hashAssetData } from "../project-io/package/roomSynthPackage";
+import {
+  graphNodeLabels,
+  parameterLabel,
+} from "../app/localization";
 
 function parameterFromInput(
   current: GraphParameterValue,
@@ -57,18 +61,24 @@ function GraphJsonEditor() {
     try {
       const parsed: unknown = JSON.parse(draft);
       if (!isSynthGraph(parsed)) {
-        throw new Error("JSON does not match SynthGraph schema.");
+        throw new Error("音の流れとして読み込めないJSONです。");
       }
       executeProjectCommand(replaceSynthGraph(parsed));
       setError(null);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Invalid graph JSON.");
+      setError(
+        caught instanceof SyntaxError
+          ? "JSONの書き方に誤りがあります。"
+          : caught instanceof Error
+            ? caught.message
+            : "JSONを読み込めませんでした。",
+      );
     }
   };
 
   return (
     <details className="graph-json">
-      <summary>Graph JSON</summary>
+      <summary>詳細: 音の流れをJSONで編集</summary>
       <textarea
         aria-label="Graph JSON"
         spellCheck={false}
@@ -76,7 +86,7 @@ function GraphJsonEditor() {
         onChange={(event) => setDraft(event.currentTarget.value)}
       />
       <button type="button" onClick={apply}>
-        Apply JSON
+        JSONを反映
       </button>
       {error === null ? null : <p className="validation-error">{error}</p>}
     </details>
@@ -102,7 +112,7 @@ export function GraphEditor() {
         id: node.id,
         position: node.position,
         data: {
-          label: `${node.type}${node.bypassed ? " · BYPASS" : ""}`,
+          label: `${graphNodeLabels[node.type]}${node.bypassed ? " · バイパス中" : ""}`,
         },
         className: `graph-node graph-node-${graphNodeDefinitions[node.type].category}`,
       })),
@@ -181,8 +191,9 @@ export function GraphEditor() {
     <section className="graph-workspace">
       <div className="graph-toolbar">
         <label>
-          Node
+          追加する処理
           <select
+            aria-label="追加する処理"
             value={nodeType}
             onChange={(event) =>
               setNodeType(event.currentTarget.value as GraphNodeType)
@@ -190,13 +201,13 @@ export function GraphEditor() {
           >
             {graphNodeTypes.map((type) => (
               <option key={type} value={type}>
-                {type}
+                {graphNodeLabels[type]}
               </option>
             ))}
           </select>
         </label>
         <button type="button" onClick={addNode}>
-          Add node
+          処理を追加
         </button>
         <span
           className={
@@ -206,8 +217,8 @@ export function GraphEditor() {
           }
         >
           {graphErrors.length === 0
-            ? "Graph valid"
-            : `${graphErrors.length} compile error(s)`}
+            ? "接続に問題はありません"
+            : `接続エラー: ${graphErrors.length}件`}
         </span>
       </div>
 
@@ -247,10 +258,10 @@ export function GraphEditor() {
       </div>
 
       <aside className="graph-inspector">
-        <p className="eyebrow">Graph validation</p>
+        <p className="eyebrow">音の流れの設定</p>
         {graphErrors.length === 0 ? (
           <p className="valid-copy">
-            Topological compile succeeded. FeedbackDelay boundaries are safe.
+            音の流れは正しく接続されています。
           </p>
         ) : (
           <ul className="validation-list">
@@ -264,14 +275,17 @@ export function GraphEditor() {
         )}
 
         {selectedNode === undefined ? (
-          <p className="muted-copy">Select a node to edit parameters.</p>
+          <p className="muted-copy">
+            キャンバス上の処理を選ぶと、詳しい値を編集できます。
+          </p>
         ) : (
           <div className="graph-node-inspector">
-            <h3>{selectedNode.type}</h3>
+            <h3>{graphNodeLabels[selectedNode.type]}</h3>
             {Object.entries(selectedNode.params).map(([parameter, current]) => (
               <label key={parameter}>
-                {parameter}
+                {parameterLabel(parameter)}
                 <input
+                  aria-label={parameterLabel(parameter)}
                   checked={
                     typeof current === "boolean" ? current : undefined
                   }
@@ -309,10 +323,10 @@ export function GraphEditor() {
             ))}
             {selectedNode.type === "AudioFile" ? (
               <label>
-                Audio asset
+                音声ファイル
                 <input
                   accept="audio/*"
-                  aria-label="Audio file"
+                  aria-label="音声ファイル"
                   type="file"
                   onChange={(event) => {
                     const file = event.currentTarget.files?.[0];
@@ -367,14 +381,14 @@ export function GraphEditor() {
                   audioEngine.setNodeBypass(selectedNode.id, bypassed);
                 }}
               >
-                Bypass
+                処理を一時的に外す
               </button>
               <button
                 aria-pressed={soloNodeId === selectedNode.id}
                 type="button"
                 onClick={toggleSolo}
               >
-                Solo
+                この処理だけ聴く
               </button>
             </div>
           </div>

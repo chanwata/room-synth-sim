@@ -7,10 +7,10 @@ test("loads the Phase 0 shell and switches mode", async ({ page }) => {
     page.getByRole("heading", { name: "Room Synth", exact: true }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Developer" }).click();
+  await page.getByRole("button", { name: "診断" }).click();
   await expect(
     page.getByRole("heading", {
-      name: "Audio paths, meters, runtime state, and diagnostics.",
+      name: "音声処理の状態や負荷、音の経路を確認します。",
     }),
   ).toBeVisible();
 });
@@ -18,106 +18,110 @@ test("loads the Phase 0 shell and switches mode", async ({ page }) => {
 test("emergency stop is always available", async ({ page }) => {
   await page.goto("/");
 
-  const emergencyStop = page.getByRole("button", { name: "Emergency Stop" });
+  const emergencyStop = page.getByRole("button", { name: "緊急停止" });
   await emergencyStop.click();
 
   await expect(emergencyStop).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("Audio: muted")).toBeVisible();
+  await expect(page.getByText("音声: 緊急停止中")).toBeVisible();
 });
 
 test("starts the AudioWorklet and completes ping/pong", async ({ page }) => {
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Start Audio" }).click();
+  await page.getByRole("button", { name: "音声をオンにする" }).click();
 
-  await expect(page.getByText("Audio: ready")).toBeVisible();
+  await expect(page.getByText("音声: 再生できます")).toBeVisible();
 });
 
 test("edits entities and supports undo", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByLabel("Room spatial canvas")).toBeVisible();
-  await page.getByRole("button", { name: "+ Speaker" }).click();
-  await expect(page.getByLabel("Entity name")).toHaveValue("New Speaker");
-  await page.getByLabel("Entity X").fill("3.25");
-  await expect(page.getByLabel("Entity X")).toHaveValue("3.25");
+  await expect(page.getByLabel("部屋の空間キャンバス")).toBeVisible();
+  await page.getByRole("button", { name: "+ スピーカー" }).click();
+  await expect(page.getByLabel("名前")).toHaveValue("新しいスピーカー");
+  await page.getByLabel("X座標").fill("3.25");
+  await expect(page.getByLabel("X座標")).toHaveValue("3.25");
 
-  await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByLabel("Entity X")).not.toHaveValue("3.25");
+  await page.getByRole("button", { name: "元に戻す" }).click();
+  await expect(page.getByLabel("X座標")).not.toHaveValue("3.25");
 });
 
 test("separates analysis and listening presentation", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Experience" }).click();
+  await page.getByRole("button", { name: "聴いて歩く" }).click();
 
-  await expect(page.getByText("Speaker → ear paths")).toBeVisible();
+  await expect(page.getByText("スピーカーから耳までの経路")).toBeVisible();
   const canvas = page.getByTestId("spatial-canvas");
   await expect(canvas).toHaveAttribute(
     "data-active-analysis-layers",
     /speakerReach/,
   );
-  await page.getByLabel("Speaker reach").uncheck();
+  await page.getByLabel("スピーカーが届く範囲").uncheck();
   await expect(canvas).not.toHaveAttribute(
     "data-active-analysis-layers",
     /speakerReach/,
   );
-  await page.getByRole("button", { name: "Listening" }).click();
-  await expect(page.getByText("Speaker → ear paths")).toBeHidden();
+  await page.getByRole("button", { name: "聴く" }).click();
+  await expect(page.getByText("スピーカーから耳までの経路")).toBeHidden();
   await expect(canvas).toHaveAttribute("data-active-analysis-layers", "");
-  await expect(page.getByText(/WASD · click-to-move/)).toBeVisible();
+  await expect(page.getByText(/移動: WASDキー/)).toBeVisible();
 });
 
 test("moves the monitored body with WASD", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Preview" }).click();
+  await page.getByRole("button", { name: "すぐ試す" }).click();
   await page.keyboard.down("KeyD");
   await page.waitForTimeout(300);
   await page.keyboard.up("KeyD");
 
-  await page.getByRole("button", { name: "Edit" }).click();
-  await page.getByRole("button", { name: /Listener 1/ }).click();
-  const x = Number(await page.getByLabel("Entity X").inputValue());
+  await page.getByRole("button", { name: "つくる", exact: true }).click();
+  await page.getByRole("button", { name: /リスナー 1/ }).click();
+  const x = Number(await page.getByLabel("X座標").inputValue());
   expect(x).toBeGreaterThan(4);
 });
 
 test("edits and runs a validated synth graph", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Graph" }).click();
+  await page.getByRole("button", { name: "音の流れ" }).click();
 
-  await expect(page.getByText("Graph valid", { exact: true })).toBeVisible();
-  await page.locator(".react-flow__node").filter({ hasText: "Gain" }).click();
-  const gainInput = page.getByRole("spinbutton", { name: "gain" });
+  await expect(
+    page.getByText("接続に問題はありません", { exact: true }),
+  ).toBeVisible();
+  await page.locator(".react-flow__node").filter({ hasText: "音量" }).click();
+  const gainInput = page.getByRole("spinbutton", { name: "音量" });
   await expect(gainInput).toHaveValue("0.7");
   await gainInput.fill("0.35");
 
   await page
-    .getByRole("combobox", { name: "Node" })
+    .getByRole("combobox", { name: "追加する処理" })
     .selectOption("FeedbackDelay");
-  await page.getByRole("button", { name: "Add node" }).click();
-  await expect(page.getByText("Graph valid", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "処理を追加" }).click();
+  await expect(
+    page.getByText("接続に問題はありません", { exact: true }),
+  ).toBeVisible();
 
-  await page.getByRole("button", { name: "Start Audio" }).click();
-  await expect(page.getByText("Audio: ready")).toBeVisible();
+  await page.getByRole("button", { name: "音声をオンにする" }).click();
+  await expect(page.getByText("音声: 再生できます")).toBeVisible();
 });
 
 test("builds performance controls and records performer interaction", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "+ Performer" }).click();
-  await page.getByRole("button", { name: "Performance" }).click();
+  await page.getByRole("button", { name: "+ 演奏者" }).click();
+  await page.getByRole("button", { name: "演奏パネル" }).click();
 
-  await page.getByLabel("Performance control type").selectOption("xy");
-  await page.getByRole("button", { name: "Add control" }).click();
-  await page.getByLabel("Label").fill("Spatial gesture");
-  await expect(page.getByText("Spatial gesture")).toBeVisible();
+  await page.getByLabel("追加する演奏コントロール").selectOption("xy");
+  await page.getByRole("button", { name: "コントロールを追加" }).click();
+  await page.getByLabel("表示名").fill("空間ジェスチャー");
+  await expect(page.getByText("空間ジェスチャー")).toBeVisible();
 
-  await page.getByRole("button", { name: "Experience" }).click();
+  await page.getByRole("button", { name: "聴いて歩く" }).click();
   await page
-    .getByLabel("Monitor")
-    .selectOption({ label: "New Performer · performer" });
-  await expect(page.getByLabel("Tone")).toBeVisible();
-  await page.getByLabel("Tone").fill("0.8");
+    .getByLabel("試聴する人")
+    .selectOption({ label: "新しい演奏者 · 演奏者" });
+  await expect(page.getByLabel("音の高さ")).toBeVisible();
+  await page.getByLabel("音の高さ").fill("0.8");
 });
 
 test("captures four history layers and branches from the past", async ({
@@ -125,23 +129,23 @@ test("captures four history layers and branches from the past", async ({
 }) => {
   await page.goto("/");
   await page.waitForTimeout(350);
-  await page.getByRole("button", { name: "History" }).click();
+  await page.getByRole("button", { name: "履歴" }).click();
 
-  await expect(page.getByText("Inspect, never rewind live")).toBeVisible();
-  await page.getByRole("button", { name: "Branch from here" }).click();
-  await expect(page.getByText(/branch of/)).toBeVisible();
+  await expect(page.getByText("記録を止めずに過去を確認")).toBeVisible();
+  await page.getByRole("button", { name: "この時点から分岐" }).click();
+  await expect(page.getByText(/分岐元:/)).toBeVisible();
 
-  await page.getByLabel("Mix source layer").selectOption("spatial");
-  await page.getByRole("button", { name: "Add layer" }).click();
+  await page.getByLabel("混ぜる記録の種類").selectOption("spatial");
+  await page.getByRole("button", { name: "記録を追加" }).click();
   await expect(
-    page.getByRole("button", { name: "Remove spatial mix source" }),
+    page.getByRole("button", { name: "空間・移動の影響を削除" }),
   ).toBeVisible();
 });
 
 test("exports and imports a .roomsynth package", async ({ page }) => {
   await page.goto("/");
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export .roomsynth" }).click();
+  await page.getByRole("button", { name: "ファイルに書き出す" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/\.roomsynth$/);
   const path = await download.path();
@@ -150,20 +154,20 @@ test("exports and imports a .roomsynth package", async ({ page }) => {
     return;
   }
 
-  await page.getByLabel("Import roomsynth package").setInputFiles(path);
-  await expect(page.getByText("Storage: imported")).toBeVisible();
+  await page.getByLabel("Room Synthファイルを読み込む").setInputFiles(path);
+  await expect(page.getByText("ファイルを読み込みました")).toBeVisible();
 });
 
 test("restores a manual recovery snapshot", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByText("Storage: saved")).toBeVisible();
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+  await expect(page.getByText("保存しました")).toBeVisible();
 
-  await page.getByRole("button", { name: "Speaker 1" }).click();
-  await page.getByLabel("Entity name").fill("Damaged name");
-  await page.getByRole("button", { name: "Recover" }).click();
+  await page.getByRole("button", { name: "スピーカー 1" }).click();
+  await page.getByLabel("名前").fill("壊れた名前");
+  await page.getByRole("button", { name: "復元" }).click();
 
-  await expect(page.getByText("Storage: recovered")).toBeVisible();
-  await page.getByRole("button", { name: "Speaker 1" }).click();
-  await expect(page.getByLabel("Entity name")).toHaveValue("Speaker 1");
+  await expect(page.getByText("直前の状態に復元しました")).toBeVisible();
+  await page.getByRole("button", { name: "スピーカー 1" }).click();
+  await expect(page.getByLabel("名前")).toHaveValue("スピーカー 1");
 });

@@ -268,7 +268,7 @@ function defaultSpeaker(position: Vec2): Speaker {
   const id = createId("speaker");
   return {
     id,
-    name: "New Speaker",
+    name: "新しいスピーカー",
     position,
     orientationRad: 0,
     directivity: { type: "cardioid", rearAttenuationDb: -12 },
@@ -283,7 +283,7 @@ function defaultMicrophone(position: Vec2): VirtualMicrophone {
   const id = createId("microphone");
   return {
     id,
-    name: "New Virtual Microphone",
+    name: "新しい仮想マイク",
     position,
     orientationRad: 0,
     directivity: { type: "omni" },
@@ -298,7 +298,7 @@ function defaultBody(position: Vec2, role: BodyRole): Body {
   const id = createId(role);
   return {
     id,
-    name: role === "listener" ? "New Listener" : "New Performer",
+    name: role === "listener" ? "新しいリスナー" : "新しい演奏者",
     role,
     position,
     velocity: { x: 0, y: 0 },
@@ -395,7 +395,7 @@ export function duplicateEntity(
           {
             ...source,
             id: duplicatedId,
-            name: `${source.name} copy`,
+            name: `${source.name}のコピー`,
             position: { x: source.position.x + 0.25, y: source.position.y + 0.25 },
             graphOutputPortId: `${duplicatedId}:output`,
           },
@@ -418,7 +418,7 @@ export function duplicateEntity(
           {
             ...source,
             id: duplicatedId,
-            name: `${source.name} copy`,
+            name: `${source.name}のコピー`,
             position: { x: source.position.x + 0.25, y: source.position.y + 0.25 },
             graphInputPortId: `${duplicatedId}:input`,
           },
@@ -438,7 +438,7 @@ export function duplicateEntity(
         {
           ...source,
           id: duplicatedId,
-          name: `${source.name} copy`,
+          name: `${source.name}のコピー`,
           position: { x: source.position.x + 0.25, y: source.position.y + 0.25 },
         },
       ],

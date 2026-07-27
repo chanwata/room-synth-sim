@@ -14,6 +14,7 @@ import {
   resolveHistoryInfluence,
 } from "../simulation/history/historyEngine";
 import { useAppStore } from "../store/appStore";
+import { historyLayerLabels } from "../app/localization";
 
 const layerNames: HistoryLayerName[] = [
   "audio",
@@ -67,7 +68,7 @@ export function HistoryManager() {
   return (
     <section className="history-workspace">
       <aside className="session-list">
-        <p className="eyebrow">Sessions</p>
+        <p className="eyebrow">記録セッション</p>
         {history.sessions.map((session) => (
           <button
             className={
@@ -81,11 +82,13 @@ export function HistoryManager() {
           >
             <strong>{session.name}</strong>
             <span>
-              {session.id === history.currentSessionId ? "LIVE · " : ""}
+              {session.id === history.currentSessionId ? "記録中 · " : ""}
               {sessionDuration(session).toFixed(1)} s
             </span>
             {session.parentSessionId === undefined ? null : (
-              <small>branch of {session.parentSessionId.slice(0, 12)}…</small>
+              <small>
+                分岐元: {session.parentSessionId.slice(0, 12)}…
+              </small>
             )}
           </button>
         ))}
@@ -96,13 +99,13 @@ export function HistoryManager() {
           <>
             <header>
               <div>
-                <p className="eyebrow">Inspect, never rewind live</p>
+                <p className="eyebrow">記録を止めずに過去を確認</p>
                 <h3>{selectedSession.name}</h3>
               </div>
               <output>{history.inspectionTimeSec.toFixed(1)} s</output>
             </header>
             <input
-              aria-label="History inspection time"
+              aria-label="確認する時刻"
               max={Math.max(0.1, duration)}
               min="0"
               step="0.1"
@@ -119,19 +122,19 @@ export function HistoryManager() {
             <div className="history-layer-counts">
               <div>
                 <strong>{selectedSession.layers.audio.length}</strong>
-                <span>Audio</span>
+                <span>音声</span>
               </div>
               <div>
                 <strong>{selectedSession.layers.spatial.length}</strong>
-                <span>Spatial</span>
+                <span>空間・移動</span>
               </div>
               <div>
                 <strong>{selectedSession.layers.performer.length}</strong>
-                <span>Performer</span>
+                <span>演奏操作</span>
               </div>
               <div>
                 <strong>{selectedSession.layers.bodies.length}</strong>
-                <span>Body</span>
+                <span>人の状態</span>
               </div>
             </div>
             <div className="history-actions">
@@ -149,7 +152,7 @@ export function HistoryManager() {
                   );
                 }}
               >
-                Branch from here
+                この時点から分岐
               </button>
               <button
                 type="button"
@@ -157,7 +160,7 @@ export function HistoryManager() {
                   executeProjectCommand(duplicateSession(selectedSession.id))
                 }
               >
-                Duplicate
+                複製
               </button>
               <button
                 className="danger-text"
@@ -168,20 +171,20 @@ export function HistoryManager() {
                   setSelectedSessionId(history.currentSessionId);
                 }}
               >
-                Delete
+                削除
               </button>
             </div>
 
             <div className="session-compare">
               <label>
-                Compare with
+                比較するセッション
                 <select
                   value={compareSessionId}
                   onChange={(event) =>
                     setCompareSessionId(event.currentTarget.value)
                   }
                 >
-                  <option value="">Choose session</option>
+                  <option value="">選択してください</option>
                   {history.sessions
                     .filter((session) => session.id !== selectedSession.id)
                     .map((session) => (
@@ -200,10 +203,13 @@ export function HistoryManager() {
       </div>
 
       <aside className="history-mixer">
-        <p className="eyebrow">History influence mixer</p>
+        <p className="eyebrow">過去の記録を今に混ぜる</p>
+        <p className="panel-help">
+          セッションと記録の種類を選び、現在の音や動きに影響させます。
+        </p>
         <div className="mix-source-add">
           <select
-            aria-label="Mix source session"
+            aria-label="混ぜるセッション"
             value={mixSessionId}
             onChange={(event) => setMixSessionId(event.currentTarget.value)}
           >
@@ -214,14 +220,16 @@ export function HistoryManager() {
             ))}
           </select>
           <select
-            aria-label="Mix source layer"
+            aria-label="混ぜる記録の種類"
             value={mixLayer}
             onChange={(event) =>
               setMixLayer(event.currentTarget.value as HistoryLayerName)
             }
           >
             {layerNames.map((layer) => (
-              <option key={layer}>{layer}</option>
+              <option key={layer} value={layer}>
+                {historyLayerLabels[layer]}
+              </option>
             ))}
           </select>
           <button
@@ -232,7 +240,7 @@ export function HistoryManager() {
               )
             }
           >
-            Add layer
+            記録を追加
           </button>
         </div>
 
@@ -240,9 +248,9 @@ export function HistoryManager() {
           {history.mixSources.map((source) => (
             <article key={source.id}>
               <header>
-                <strong>{source.layer}</strong>
+                <strong>{historyLayerLabels[source.layer]}</strong>
                 <button
-                  aria-label={`Remove ${source.layer} mix source`}
+                  aria-label={`${historyLayerLabels[source.layer]}の影響を削除`}
                   type="button"
                   onClick={() =>
                     executeProjectCommand(removeHistoryMixSource(source.id))
@@ -252,7 +260,7 @@ export function HistoryManager() {
                 </button>
               </header>
               <label>
-                Weight {source.weight.toFixed(2)}
+                影響の強さ {source.weight.toFixed(2)}
                 <input
                   max="2"
                   min="-1"
@@ -269,7 +277,7 @@ export function HistoryManager() {
                 />
               </label>
               <label>
-                Partial forgetting
+                記録の薄れ
                 <input
                   max="1"
                   min="0"
@@ -288,7 +296,7 @@ export function HistoryManager() {
                 />
               </label>
               <label>
-                Gain drift
+                音量の揺らぎ
                 <input
                   max="1"
                   min="0"
@@ -312,19 +320,19 @@ export function HistoryManager() {
 
         <dl className="influence-readout">
           <div>
-            <dt>Audio</dt>
+            <dt>音声</dt>
             <dd>{influence.audio.toFixed(3)}</dd>
           </div>
           <div>
-            <dt>Spatial</dt>
+            <dt>空間・移動</dt>
             <dd>{influence.spatial.toFixed(3)}</dd>
           </div>
           <div>
-            <dt>Performer</dt>
+            <dt>演奏操作</dt>
             <dd>{influence.performer.toFixed(3)}</dd>
           </div>
           <div>
-            <dt>Body</dt>
+            <dt>人の状態</dt>
             <dd>{influence.bodies.toFixed(3)}</dd>
           </div>
         </dl>

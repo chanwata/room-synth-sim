@@ -8,6 +8,7 @@ import type {
   EditorSelection,
   ProjectCommand,
 } from "../editor/commands/projectCommands";
+import { analysisLayerLabels } from "../app/localization";
 
 export type AppMode = "edit" | "preview" | "experience" | "developer";
 export type AudioStatus =
@@ -27,15 +28,7 @@ export type AnalysisLayer =
   | "historyInfluence";
 export type EditorTab = "spatial" | "graph" | "performance" | "history";
 
-export const analysisLayerLabels: Record<AnalysisLayer, string> = {
-  speakerReach: "Speaker reach",
-  speakerToEar: "Speaker → ear paths",
-  delay: "Propagation delay",
-  wallTransmission: "Wall transmission",
-  occlusion: "Occlusion",
-  bodyTrajectories: "Body trajectories",
-  historyInfluence: "History influence",
-};
+export { analysisLayerLabels };
 
 interface AppState {
   mode: AppMode;

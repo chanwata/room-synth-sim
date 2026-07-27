@@ -8,6 +8,7 @@ import { PerformanceBuilder } from "../performance-ui/PerformanceBuilder";
 import { HistoryManager } from "../history-ui/HistoryManager";
 import { ProjectJsonEditor } from "./ProjectJsonEditor";
 import { validateRoomPolygon } from "../simulation/geometry/roomValidation";
+import { editorTabCopy } from "../app/localization";
 
 interface EditorWorkspaceProps {
   paths: readonly AcousticPath[];
@@ -26,7 +27,7 @@ export function EditorWorkspace({ paths }: EditorWorkspaceProps) {
 
   return (
     <section className="editor-root">
-      <nav className="editor-tabs" aria-label="Editor workspaces">
+      <nav className="editor-tabs" aria-label="編集する内容">
         {(["spatial", "graph", "performance", "history"] as const).map(
           (tab) => (
             <button
@@ -35,18 +36,21 @@ export function EditorWorkspace({ paths }: EditorWorkspaceProps) {
               type="button"
               onClick={() => setEditorTab(tab)}
             >
-              {tab[0]?.toUpperCase()}
-              {tab.slice(1)}
+              {editorTabCopy[tab].label}
             </button>
           ),
         )}
       </nav>
+      <div className="workspace-introduction">
+        <strong>{editorTabCopy[editorTab].label}</strong>
+        <span>{editorTabCopy[editorTab].description}</span>
+      </div>
       {editorTab === "spatial" ? (
         <div className="editor-workspace">
           <EntityPalette />
           <div className="canvas-column">
             <div className="editor-toolbar">
-              <span>Room canvas · meters</span>
+              <span>部屋のキャンバス（単位: メートル）</span>
               {roomIssues.length > 0 ? (
                 <span className="room-warning">
                   {roomIssues.map((issue) => issue.code).join(" · ")}
@@ -54,14 +58,14 @@ export function EditorWorkspace({ paths }: EditorWorkspaceProps) {
               ) : null}
               <div>
                 <button disabled={pastCount === 0} type="button" onClick={undo}>
-                  Undo
+                  元に戻す
                 </button>
                 <button
                   disabled={futureCount === 0}
                   type="button"
                   onClick={redo}
                 >
-                  Redo
+                  やり直す
                 </button>
               </div>
             </div>

@@ -217,7 +217,7 @@ export function branchHistorySession(
   const branch: HistorySession = {
     ...trimmed,
     id: branchId,
-    name: `${source.name} branch`,
+    name: `${source.name}からの分岐`,
     parentSessionId: source.id,
     branchPointSec: Math.max(0, branchPointSec),
     startedAtEpochMs: timestampEpochMs,
@@ -256,7 +256,7 @@ export function duplicateHistorySession(
   const duplicated: HistorySession = {
     ...structuredClone(source),
     id: `session-${globalThis.crypto.randomUUID()}`,
-    name: `${source.name} copy`,
+    name: `${source.name}のコピー`,
     parentSessionId: source.id,
   };
   return { ...history, sessions: [...history.sessions, duplicated] };
