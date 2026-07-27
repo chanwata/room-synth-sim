@@ -1,0 +1,108 @@
+import { polygonBounds } from "../simulation/geometry/polygon";
+import { addEntity } from "./commands/projectCommands";
+import { useAppStore } from "../store/appStore";
+
+export function EntityPalette() {
+  const project = useAppStore((state) => state.project);
+  const selected = useAppStore((state) => state.selected);
+  const setSelected = useAppStore((state) => state.setSelected);
+  const executeProjectCommand = useAppStore(
+    (state) => state.executeProjectCommand,
+  );
+  const monitorBodyId = useAppStore((state) => state.monitorBodyId);
+  const setMonitorBodyId = useAppStore((state) => state.setMonitorBodyId);
+
+  const addAtCenter = (
+    kind: "speaker" | "microphone" | "body",
+    role: "listener" | "performer" = "listener",
+  ) => {
+    const bounds = polygonBounds(project.room.polygon);
+    const position =
+      bounds === null
+        ? { x: 0, y: 0 }
+        : {
+            x: bounds.minX + bounds.width / 2,
+            y: bounds.minY + bounds.height / 2,
+          };
+    const result = addEntity(kind, position, role);
+    executeProjectCommand(result.command);
+    setSelected(result.selection);
+  };
+
+  return (
+    <aside className="editor-panel palette-panel">
+      <p className="eyebrow">Entities</p>
+      <div className="palette-buttons">
+        <button type="button" onClick={() => addAtCenter("speaker")}>
+          + Speaker
+        </button>
+        <button type="button" onClick={() => addAtCenter("microphone")}>
+          + Microphone
+        </button>
+        <button type="button" onClick={() => addAtCenter("body", "listener")}>
+          + Listener
+        </button>
+        <button type="button" onClick={() => addAtCenter("body", "performer")}>
+          + Performer
+        </button>
+      </div>
+
+      <div className="entity-list" aria-label="Entity list">
+        {project.speakers.map((speaker) => (
+          <button
+            className={
+              selected?.kind === "speaker" && selected.id === speaker.id
+                ? "entity-row selected"
+                : "entity-row"
+            }
+            key={speaker.id}
+            type="button"
+            onClick={() => setSelected({ kind: "speaker", id: speaker.id })}
+          >
+            <span className="entity-dot speaker-dot" />
+            {speaker.name}
+          </button>
+        ))}
+        {project.virtualMicrophones.map((microphone) => (
+          <button
+            className={
+              selected?.kind === "microphone" &&
+              selected.id === microphone.id
+                ? "entity-row selected"
+                : "entity-row"
+            }
+            key={microphone.id}
+            type="button"
+            onClick={() =>
+              setSelected({ kind: "microphone", id: microphone.id })
+            }
+          >
+            <span className="entity-dot microphone-dot" />
+            {microphone.name}
+          </button>
+        ))}
+        {project.bodies.map((body) => (
+          <button
+            className={
+              selected?.kind === "body" && selected.id === body.id
+                ? "entity-row selected"
+                : "entity-row"
+            }
+            key={body.id}
+            type="button"
+            onClick={() => {
+              setSelected({ kind: "body", id: body.id });
+              setMonitorBodyId(body.id);
+            }}
+          >
+            <span className="entity-dot body-dot" />
+            {body.name}
+            {monitorBodyId === body.id ? (
+              <span className="monitor-badge">MON</span>
+            ) : null}
+          </button>
+        ))}
+      </div>
+    </aside>
+  );
+}
