@@ -181,8 +181,13 @@ test("loads an example set and explains spatial audio connections", async ({
   await page
     .getByRole("button", { name: "セット例", exact: true })
     .click();
-  await expect(page.locator(".preset-card")).toHaveCount(8);
-  await expect(page.getByText("音づくり接続済み")).toHaveCount(8);
+  await expect(page.locator(".preset-card")).toHaveCount(16);
+  await expect(page.getByText("音づくり接続済み")).toHaveCount(16);
+  await page.getByRole("button", { name: "空間", exact: true }).click();
+  await expect(page.locator(".preset-card")).toHaveCount(4);
+  await expect(page.getByText("動く人の星座", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "すべて", exact: true }).click();
+  await expect(page.locator(".preset-card")).toHaveCount(16);
   await page
     .getByRole("button", { name: "「マイク・フィードバック」を読み込む" })
     .click();
@@ -255,6 +260,26 @@ test("builds performance controls and records performer interaction", async ({
     .selectOption({ label: "新しい演奏者 · 演奏者" });
   await expect(page.getByLabel("音の高さ")).toBeVisible();
   await page.getByLabel("音の高さ").fill("0.8");
+});
+
+test("loads a ready-to-play performer preset", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "セット例", exact: true })
+    .click();
+  await page.getByRole("button", { name: "演奏", exact: true }).click();
+  await expect(page.locator(".preset-card")).toHaveCount(1);
+  await page
+    .getByRole("button", { name: "「演奏コンソール」を読み込む" })
+    .click();
+
+  await page.getByRole("button", { name: "聴く", exact: true }).click();
+  await expect(page.getByLabel("音の高さ")).toBeVisible();
+  await expect(page.getByLabel("明るさ")).toBeVisible();
+  await expect(page.getByLabel("反復")).toBeVisible();
+  await expect(page.getByLabel("音量")).toBeVisible();
+  await expect(page.getByLabel("空間の表情 X")).toBeVisible();
+  await page.getByLabel("明るさ").fill("0.72");
 });
 
 test("captures four history layers and branches from the past", async ({
