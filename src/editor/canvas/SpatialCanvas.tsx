@@ -34,7 +34,7 @@ interface SpatialCanvasProps {
 }
 
 const SNAP_METERS = 0.1;
-const HIT_RADIUS_PIXELS = 14;
+const HIT_RADIUS_PIXELS = 22;
 const BAUHAUS_INK = 0x161616;
 const BAUHAUS_PAPER = 0xf2f0e8;
 const BAUHAUS_BLUE = 0x1456a0;
@@ -855,7 +855,7 @@ export function SpatialCanvas({
       <span className="canvas-hint">
         {interactiveMode === "edit"
           ? "ドラッグで位置を移動 · 0.1 m グリッド"
-          : "WASDキーまたはクリックで移動 · マウスで向きを変更"}
+          : "部屋をタップ／クリックして移動 · 人をドラッグして向きを変更"}
       </span>
     </div>
   );

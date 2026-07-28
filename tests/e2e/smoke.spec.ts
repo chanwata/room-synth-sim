@@ -7,7 +7,10 @@ test("loads the Phase 0 shell and switches mode", async ({ page }) => {
     page.getByRole("heading", { name: "Room Synth", exact: true }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "診断" }).click();
+  await page.getByText("詳細", { exact: true }).click();
+  await page
+    .getByRole("button", { name: "音声を診断する" })
+    .click();
   await expect(
     page.getByRole("heading", {
       name: "音声処理の状態や負荷、音の経路を確認します。",
@@ -21,7 +24,9 @@ test("emergency stop is always available", async ({ page }) => {
   const emergencyStop = page.getByRole("button", { name: "緊急停止" });
   await emergencyStop.click();
 
-  await expect(emergencyStop).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: "音を再開" }),
+  ).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("音声: 緊急停止中")).toBeVisible();
 });
 
@@ -30,10 +35,15 @@ test("starts the AudioWorklet and renders an audible signal", async ({
 }) => {
   await page.goto("/");
 
-  await page.getByRole("button", { name: "音声をオンにする" }).click();
+  await page
+    .getByRole("button", { name: "音を鳴らして試す" })
+    .click();
 
-  await expect(page.getByText("音声: 再生できます")).toBeVisible();
-  await page.getByRole("button", { name: "診断" }).click();
+  await expect(page.getByText("音声: 音が出ています")).toBeVisible();
+  await page.getByText("詳細", { exact: true }).click();
+  await page
+    .getByRole("button", { name: "音声を診断する" })
+    .click();
   const peakMeter = page
     .locator(".diagnostic-card")
     .filter({ hasText: "実行時メーター" })
@@ -46,6 +56,9 @@ test("starts the AudioWorklet and renders an audible signal", async ({
 test("edits entities and supports undo", async ({ page }) => {
   await page.goto("/");
 
+  await page
+    .getByRole("button", { name: "つくる", exact: true })
+    .click();
   await expect(page.getByLabel("部屋の空間キャンバス")).toBeVisible();
   await page.getByRole("button", { name: "+ スピーカー" }).click();
   await expect(page.getByLabel("名前")).toHaveValue("新しいスピーカー");
@@ -58,8 +71,12 @@ test("edits entities and supports undo", async ({ page }) => {
 
 test("separates analysis and listening presentation", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "聴いて歩く" }).click();
+  await page.getByRole("button", { name: "聴く" }).click();
 
+  await expect(page.getByText("スピーカーから耳までの経路")).toBeHidden();
+  await page
+    .getByRole("button", { name: "分析を表示" })
+    .click();
   await expect(page.getByText("スピーカーから耳までの経路")).toBeVisible();
   const canvas = page.getByTestId("spatial-canvas");
   await expect(canvas).toHaveAttribute(
@@ -71,7 +88,7 @@ test("separates analysis and listening presentation", async ({ page }) => {
     "data-active-analysis-layers",
     /speakerReach/,
   );
-  await page.getByRole("button", { name: "聴く" }).click();
+  await page.getByRole("button", { name: "シンプル" }).click();
   await expect(page.getByText("スピーカーから耳までの経路")).toBeHidden();
   await expect(canvas).toHaveAttribute("data-active-analysis-layers", "");
   await expect(page.getByText(/移動: WASDキー/)).toBeVisible();
@@ -79,7 +96,7 @@ test("separates analysis and listening presentation", async ({ page }) => {
 
 test("moves the monitored body with WASD", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "すぐ試す" }).click();
+  await page.getByRole("button", { name: "聴く" }).click();
   await page.keyboard.down("KeyD");
   await page.waitForTimeout(300);
   await page.keyboard.up("KeyD");
@@ -92,7 +109,10 @@ test("moves the monitored body with WASD", async ({ page }) => {
 
 test("edits and runs a validated synth graph", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "音の流れ" }).click();
+  await page
+    .getByRole("button", { name: "つくる", exact: true })
+    .click();
+    await page.getByRole("button", { name: "音づくり", exact: true }).click();
 
   await expect(
     page.getByText("接続に問題はありません", { exact: true }),
@@ -111,7 +131,7 @@ test("edits and runs a validated synth graph", async ({ page }) => {
   ).toBeVisible();
 
   await page.getByRole("button", { name: "音声をオンにする" }).click();
-  await expect(page.getByText("音声: 再生できます")).toBeVisible();
+  await expect(page.getByText("音声: 音が出ています")).toBeVisible();
 });
 
 test("loads an example set and explains spatial audio connections", async ({
@@ -127,12 +147,12 @@ test("loads an example set and explains spatial audio connections", async ({
     .click();
   await expect(page.getByText("セット例を読み込みました")).toBeVisible();
 
-  await page.getByRole("button", { name: "音の流れ" }).click();
+    await page.getByRole("button", { name: "音づくり", exact: true }).click();
   await expect(
     page.getByRole("region", { name: "空間との接続ガイド" }),
   ).toBeVisible();
   await expect(
-    page.getByText("部屋 → 仮想マイク入力 → シンセの加工"),
+    page.getByText("追加したマイクを安全な音量で自動接続"),
   ).toBeVisible();
   await expect(
     page.getByText("フィードバックスピーカー", { exact: true }),
@@ -158,8 +178,11 @@ test("loads an example set and explains spatial audio connections", async ({
   ).toHaveValue("microphone-feedback");
 
   await page.getByRole("button", { name: "音声をオンにする" }).click();
-  await expect(page.getByText("音声: 再生できます")).toBeVisible();
-  await page.getByRole("button", { name: "診断" }).click();
+  await expect(page.getByText("音声: 音が出ています")).toBeVisible();
+  await page.getByText("詳細", { exact: true }).click();
+  await page
+    .getByRole("button", { name: "音声を診断する" })
+    .click();
   const peakMeter = page
     .locator(".diagnostic-card")
     .filter({ hasText: "実行時メーター" })
@@ -173,7 +196,11 @@ test("builds performance controls and records performer interaction", async ({
   page,
 }) => {
   await page.goto("/");
+  await page
+    .getByRole("button", { name: "つくる", exact: true })
+    .click();
   await page.getByRole("button", { name: "+ 演奏者" }).click();
+  await page.getByText("詳細機能", { exact: true }).click();
   await page.getByRole("button", { name: "演奏パネル" }).click();
 
   await page.getByLabel("追加する演奏コントロール").selectOption("xy");
@@ -181,7 +208,7 @@ test("builds performance controls and records performer interaction", async ({
   await page.getByLabel("表示名").fill("空間ジェスチャー");
   await expect(page.getByText("空間ジェスチャー")).toBeVisible();
 
-  await page.getByRole("button", { name: "聴いて歩く" }).click();
+  await page.getByRole("button", { name: "聴く" }).click();
   await page
     .getByLabel("試聴する人")
     .selectOption({ label: "新しい演奏者 · 演奏者" });
@@ -194,6 +221,10 @@ test("captures four history layers and branches from the past", async ({
 }) => {
   await page.goto("/");
   await page.waitForTimeout(350);
+  await page
+    .getByRole("button", { name: "つくる", exact: true })
+    .click();
+  await page.getByText("詳細機能", { exact: true }).click();
   await page.getByRole("button", { name: "履歴" }).click();
 
   await expect(page.getByText("記録を止めずに過去を確認")).toBeVisible();
@@ -209,6 +240,7 @@ test("captures four history layers and branches from the past", async ({
 
 test("exports and imports a .roomsynth package", async ({ page }) => {
   await page.goto("/");
+  await page.getByText("プロジェクト", { exact: true }).click();
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "ファイルに書き出す" }).click();
   const download = await downloadPromise;
@@ -225,12 +257,18 @@ test("exports and imports a .roomsynth package", async ({ page }) => {
 
 test("restores a manual recovery snapshot", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "保存", exact: true }).click();
+  await page.getByText("プロジェクト", { exact: true }).click();
+  await page.getByRole("button", { name: "端末に保存" }).click();
   await expect(page.getByText("保存しました")).toBeVisible();
 
+  await page
+    .getByRole("button", { name: "つくる", exact: true })
+    .click();
   await page.getByRole("button", { name: "スピーカー 1" }).click();
   await page.getByLabel("名前").fill("壊れた名前");
-  await page.getByRole("button", { name: "復元" }).click();
+  await page
+    .getByRole("button", { name: "直前の状態に戻す" })
+    .click();
 
   await expect(page.getByText("直前の状態に復元しました")).toBeVisible();
   await page.getByRole("button", { name: "スピーカー 1" }).click();

@@ -33,6 +33,11 @@ const modes = (Object.keys(modeCopy) as AppMode[]).map((id) => ({
   id,
   ...modeCopy[id],
 }));
+const primaryModeIds = ["preview", "edit"] as const;
+const primaryModes = primaryModeIds.map((id) => ({
+  id,
+  ...modeCopy[id],
+}));
 
 const presetRecoveryStorageKey =
   "room-synth-preset-recovery-project-id";
@@ -52,6 +57,9 @@ type OperationState =
 export function App() {
   const mode = useAppStore((state) => state.mode);
   const setMode = useAppStore((state) => state.setMode);
+  const setPresentationMode = useAppStore(
+    (state) => state.setPresentationMode,
+  );
   const audioStatus = useAppStore((state) => state.audioStatus);
   const setAudioStatus = useAppStore((state) => state.setAudioStatus);
   const emergencyMuted = useAppStore((state) => state.emergencyMuted);
@@ -63,6 +71,7 @@ export function App() {
   const assetData = useAppStore((state) => state.assetData);
   const setAssetData = useAppStore((state) => state.setAssetData);
   const [operation, setOperation] = useState<OperationState>("idle");
+  const [audioError, setAudioError] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(
     () =>
       window.localStorage?.getItem("room-synth-guide-dismissed") !== "true",
@@ -75,6 +84,7 @@ export function App() {
       window.localStorage?.getItem(presetRecoveryStorageKey) ?? null,
   );
   const importInputRef = useRef<HTMLInputElement>(null);
+  const workspaceRef = useRef<HTMLElement>(null);
   const [diagnostics, setDiagnostics] = useState<AudioDiagnostics>({
     peak: 0,
     rms: 0,
@@ -90,10 +100,15 @@ export function App() {
 
   const currentMode =
     modes.find((candidate) => candidate.id === mode) ?? modes[0];
-  const currentModeIndex = Math.max(
-    0,
-    modes.findIndex((candidate) => candidate.id === mode),
-  );
+  const focusWorkspace = () => {
+    window.requestAnimationFrame(() => {
+      workspaceRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+      workspaceRef.current?.focus({ preventScroll: true });
+    });
+  };
 
   const closeGuide = () => {
     window.localStorage?.setItem("room-synth-guide-dismissed", "true");
@@ -130,7 +145,8 @@ export function App() {
     }
   }, [audioStatus, project.synthGraph, setGraphErrors]);
 
-  const startAudio = async () => {
+  const startAudio = async (): Promise<boolean> => {
+    setAudioError(null);
     setAudioStatus("starting");
     try {
       await audioEngine.start();
@@ -144,15 +160,42 @@ export function App() {
       await audioEngine.waitForRender();
       setEmergencyMuted(false);
       setAudioStatus("ready");
+      return true;
     } catch {
       setAudioStatus("error");
+      setAudioError(
+        "音声を開始できませんでした。端末の音量と出力先を確認して、もう一度お試しください。",
+      );
+      return false;
     }
   };
 
   const emergencyStop = () => {
     audioEngine.emergencyStop();
+    setAudioError(null);
     setEmergencyMuted(true);
     setAudioStatus("muted");
+  };
+
+  const openListening = () => {
+    setPresentationMode("listening");
+    setMode("preview");
+    setGuideOpen(false);
+    focusWorkspace();
+  };
+
+  const startGuidedListening = async () => {
+    setPresentationMode("listening");
+    setMode("preview");
+    setGuideOpen(false);
+    focusWorkspace();
+    await startAudio();
+  };
+
+  const openEditor = () => {
+    setMode("edit");
+    setGuideOpen(false);
+    focusWorkspace();
   };
 
   const saveCurrentProject = async () => {
@@ -286,9 +329,6 @@ export function App() {
           </div>
         </div>
         <div className="audio-controls">
-          <span aria-hidden="true" className="control-index">
-            AUDIO / 00
-          </span>
           <span className={`status status-${audioStatus}`}>
             音声: {audioStatusLabels[audioStatus]}
           </span>
@@ -302,25 +342,40 @@ export function App() {
           </button>
           <button
             aria-pressed={emergencyMuted}
-            className="emergency-button"
+            className={
+              emergencyMuted
+                ? "emergency-button emergency-active"
+                : "emergency-button"
+            }
             type="button"
-            onClick={emergencyStop}
+            onClick={() =>
+              emergencyMuted ? void startAudio() : emergencyStop()
+            }
           >
-            緊急停止
+            {emergencyMuted ? "音を再開" : "緊急停止"}
           </button>
+          {audioError === null ? null : (
+            <span className="audio-error" role="alert">
+              {audioError}
+            </span>
+          )}
         </div>
       </header>
 
       <div className="app-navigation">
         <nav aria-label="使い方を選ぶ" className="mode-tabs">
-          {modes.map((candidate, index) => (
+          {primaryModes.map((candidate, index) => (
             <button
               aria-label={candidate.label}
               aria-current={candidate.id === mode ? "page" : undefined}
               className={candidate.id === mode ? "mode-tab active" : "mode-tab"}
               key={candidate.id}
               type="button"
-              onClick={() => setMode(candidate.id)}
+              onClick={() =>
+                candidate.id === "preview"
+                  ? openListening()
+                  : openEditor()
+              }
             >
               <span aria-hidden="true" className="nav-index">
                 {String(index + 1).padStart(2, "0")}
@@ -345,41 +400,54 @@ export function App() {
           <button className="help-button" type="button" onClick={openGuide}>
             ？ 使い方
           </button>
-          <button
-            className="save-action"
-            type="button"
-            onClick={saveCurrentProject}
-          >
-            保存
-          </button>
-          <button
-            className="load-action"
-            type="button"
-            onClick={loadCurrentProject}
-          >
-            読み込み
-          </button>
-          <button
-            className="export-action"
-            type="button"
-            onClick={exportPackage}
-          >
-            ファイルに書き出す
-          </button>
-          <button
-            className="import-action"
-            type="button"
-            onClick={() => importInputRef.current?.click()}
-          >
-            ファイルを読み込む
-          </button>
-          <button
-            className="recover-action"
-            type="button"
-            onClick={recoverProject}
-          >
-            復元
-          </button>
+          <details className="toolbar-menu project-menu">
+            <summary>プロジェクト</summary>
+            <div className="toolbar-menu-panel">
+              <button
+                className="save-action"
+                type="button"
+                onClick={saveCurrentProject}
+              >
+                端末に保存
+              </button>
+              <button
+                className="load-action"
+                type="button"
+                onClick={loadCurrentProject}
+              >
+                端末の保存を開く
+              </button>
+              <button
+                className="export-action"
+                type="button"
+                onClick={exportPackage}
+              >
+                ファイルに書き出す
+              </button>
+              <button
+                className="import-action"
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+              >
+                ファイルを読み込む
+              </button>
+              <button
+                className="recover-action"
+                type="button"
+                onClick={recoverProject}
+              >
+                直前の状態に戻す
+              </button>
+            </div>
+          </details>
+          <details className="toolbar-menu advanced-menu">
+            <summary>詳細</summary>
+            <div className="toolbar-menu-panel">
+              <button type="button" onClick={() => setMode("developer")}>
+                音声を診断する
+              </button>
+            </div>
+          </details>
           <input
             accept=".roomsynth,application/zip"
             aria-label="Room Synthファイルを読み込む"
@@ -400,9 +468,6 @@ export function App() {
 
       <div className="mode-heading">
         <div>
-          <span aria-hidden="true" className="mode-number">
-            {String(currentModeIndex + 1).padStart(2, "0")}
-          </span>
           <p className="eyebrow">{currentMode?.label}</p>
         </div>
         <h2>{currentMode?.description}</h2>
@@ -418,18 +483,20 @@ export function App() {
       {guideOpen ? (
         <FirstRunGuide
           audioStatus={audioStatus}
-          mode={mode}
           onClose={closeGuide}
-          onOpenEditor={() => setMode("edit")}
+          onOpenEditor={openEditor}
           onOpenPresets={openPresetLibrary}
-          onOpenPreview={() => setMode("preview")}
-          onStartAudio={() => void startAudio()}
+          onStartListening={() => void startGuidedListening()}
         />
       ) : null}
 
-      <main className={`workspace workspace-${mode}`}>
+      <main
+        className={`workspace workspace-${mode}`}
+        ref={workspaceRef}
+        tabIndex={-1}
+      >
         {mode === "edit" ? <EditorWorkspace paths={paths} /> : null}
-        {mode === "preview" ? <SpatialWorkspace compact paths={paths} /> : null}
+        {mode === "preview" ? <SpatialWorkspace paths={paths} /> : null}
         {mode === "experience" ? <SpatialWorkspace paths={paths} /> : null}
         {mode === "developer" ? (
           <section className="developer-workspace">

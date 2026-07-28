@@ -32,11 +32,11 @@ describe("App shell", () => {
   it("switches between application modes", () => {
     render(<App />);
 
-    fireEvent.click(screen.getByRole("button", { name: "すぐ試す" }));
+    fireEvent.click(screen.getByRole("button", { name: "聴く" }));
 
     expect(
       screen.getByRole("heading", {
-        name: "リスナーを動かして、音の変化を手軽に試します。",
+        name: "音のある部屋を、すぐに歩いて試します。",
       }),
     ).toBeInTheDocument();
   });
@@ -47,7 +47,7 @@ describe("App shell", () => {
     expect(
       screen.getByRole("region", { name: "はじめてガイド" }),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "ガイドを閉じる" }));
+    fireEvent.click(screen.getByRole("button", { name: "あとで見る" }));
     expect(
       screen.queryByRole("region", { name: "はじめてガイド" }),
     ).not.toBeInTheDocument();
@@ -112,7 +112,9 @@ describe("App shell", () => {
     );
 
     await saveRecoverySnapshot(useAppStore.getState().project);
-    fireEvent.click(screen.getByRole("button", { name: "復元" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "直前の状態に戻す" }),
+    );
     await waitFor(() =>
       expect(useAppStore.getState().project.name).toBe(
         sampleProject.name,
@@ -122,12 +124,18 @@ describe("App shell", () => {
 
   it("hides analysis controls in listening mode", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "聴いて歩く" }));
+    fireEvent.click(screen.getByRole("button", { name: "聴く" }));
 
+    expect(
+      screen.queryByText("スピーカーから耳までの経路"),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "分析を表示" }),
+    );
     expect(
       screen.getByText("スピーカーから耳までの経路"),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "聴く" }));
+    fireEvent.click(screen.getByRole("button", { name: "シンプル" }));
 
     expect(
       screen.queryByText("スピーカーから耳までの経路"),

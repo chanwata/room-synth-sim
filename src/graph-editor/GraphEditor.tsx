@@ -96,7 +96,7 @@ function GraphJsonEditor() {
     <details className="graph-json">
       <summary>詳細: 音の流れをJSONで編集</summary>
       <textarea
-        aria-label="Graph JSON"
+        aria-label="音づくりのJSON"
         spellCheck={false}
         value={draft}
         onChange={(event) => setDraft(event.currentTarget.value)}
@@ -323,7 +323,7 @@ export function GraphEditor() {
       </div>
 
       <aside className="graph-inspector">
-        <p className="eyebrow">音の流れの設定</p>
+        <p className="eyebrow">音づくりの設定</p>
         {graphErrors.length === 0 ? (
           <p className="valid-copy">
             音の流れは正しく接続されています。

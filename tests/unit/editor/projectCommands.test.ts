@@ -90,6 +90,11 @@ describe("project editor commands", () => {
         node.params.speakerId === speakerId,
     );
     expect(outputNode).toBeDefined();
+    expect(
+      withSpeaker.synthGraph.edges.some(
+        (edge) => edge.targetNodeId === outputNode?.id,
+      ),
+    ).toBe(true);
 
     const duplication = duplicateEntity({
       kind: "speaker",
@@ -150,6 +155,17 @@ describe("project editor commands", () => {
       throw new Error("Expected a microphone selection.");
     }
     const microphoneId = added.selection.id;
+    const inputNode = withMicrophone.synthGraph.nodes.find(
+      (node) =>
+        node.type === "VirtualMicrophone" &&
+        node.params.microphoneId === microphoneId,
+    );
+    expect(inputNode).toBeDefined();
+    expect(
+      withMicrophone.synthGraph.edges.some(
+        (edge) => edge.sourceNodeId === inputNode?.id,
+      ),
+    ).toBe(true);
     expect(
       withMicrophone.synthGraph.nodes.some(
         (node) =>

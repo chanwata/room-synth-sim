@@ -36,7 +36,7 @@ export function EntityPalette() {
       </span>
       <p className="eyebrow">配置するもの</p>
       <p className="panel-help">
-        追加したら、中央のキャンバス上でドラッグして移動できます。
+        追加した機器は音づくりにも自動接続されます。キャンバス上で移動できます。
       </p>
       <div className="palette-buttons">
         <button
@@ -48,12 +48,12 @@ export function EntityPalette() {
           + スピーカー
         </button>
         <button
-          aria-label="+ 仮想マイク"
+          aria-label="+ マイク"
           className="add-microphone"
           type="button"
           onClick={() => addAtCenter("microphone")}
         >
-          + 仮想マイク
+          + マイク
         </button>
         <button
           aria-label="+ リスナー"
