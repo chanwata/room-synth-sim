@@ -32,7 +32,7 @@ export function Inspector() {
 
   if (selected === null) {
     return (
-      <aside className="editor-panel inspector-panel">
+      <aside className="editor-panel inspector-panel inspector-empty">
         <p className="eyebrow">設定</p>
         <p className="muted-copy">
           キャンバス上のスピーカー、人、壁、または部屋の角を選んでください。
@@ -49,7 +49,15 @@ export function Inspector() {
       return null;
     }
     return (
-      <aside className="editor-panel inspector-panel">
+      <aside className="editor-panel inspector-panel inspector-active">
+        <button
+          aria-label="設定を閉じる"
+          className="inspector-close"
+          type="button"
+          onClick={() => setSelected(null)}
+        >
+          閉じる
+        </button>
         <p className="eyebrow">壁の設定</p>
         <label>
           材質
@@ -88,7 +96,15 @@ export function Inspector() {
       return null;
     }
     return (
-      <aside className="editor-panel inspector-panel">
+      <aside className="editor-panel inspector-panel inspector-active">
+        <button
+          aria-label="設定を閉じる"
+          className="inspector-close"
+          type="button"
+          onClick={() => setSelected(null)}
+        >
+          閉じる
+        </button>
         <p className="eyebrow">部屋の角 {selected.index + 1}</p>
         <div className="field-grid">
           <label>
@@ -208,7 +224,15 @@ export function Inspector() {
   };
 
   return (
-    <aside className="editor-panel inspector-panel">
+    <aside className="editor-panel inspector-panel inspector-active">
+      <button
+        aria-label="設定を閉じる"
+        className="inspector-close"
+        type="button"
+        onClick={() => setSelected(null)}
+      >
+        閉じる
+      </button>
       <p className="eyebrow">{entityKindLabels[selected.kind]}</p>
       <label>
         名前
@@ -278,7 +302,7 @@ export function Inspector() {
                   : "入力ノードは用意済みです。加工へ線をつないでください。"}
           </p>
           <button type="button" onClick={() => setEditorTab("graph")}>
-            音の流れで接続する
+            {ioConnected ? "音づくりで確認" : "音づくりで接続する"}
           </button>
         </section>
       ) : null}

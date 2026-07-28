@@ -28,7 +28,7 @@ export function EditorWorkspace({ paths }: EditorWorkspaceProps) {
   return (
     <section className="editor-root">
       <nav className="editor-tabs" aria-label="編集する内容">
-        {(["spatial", "graph", "performance", "history"] as const).map(
+        {(["spatial", "graph"] as const).map(
           (tab, index) => (
             <button
               aria-label={editorTabCopy[tab].label}
@@ -44,6 +44,28 @@ export function EditorWorkspace({ paths }: EditorWorkspaceProps) {
             </button>
           ),
         )}
+        <details
+          className="advanced-editor-menu"
+          open={
+            editorTab === "performance" ||
+            editorTab === "history"
+          }
+        >
+          <summary>詳細機能</summary>
+          <div>
+            {(["performance", "history"] as const).map((tab) => (
+              <button
+                aria-label={editorTabCopy[tab].label}
+                aria-current={editorTab === tab ? "page" : undefined}
+                key={tab}
+                type="button"
+                onClick={() => setEditorTab(tab)}
+              >
+                {editorTabCopy[tab].label}
+              </button>
+            ))}
+          </div>
+        </details>
       </nav>
       <div className="workspace-introduction">
         <strong>{editorTabCopy[editorTab].label}</strong>

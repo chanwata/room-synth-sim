@@ -23,14 +23,14 @@ export const modeCopy: Record<
 > = {
   edit: {
     label: "つくる",
-    description: "部屋・音源・音の流れを編集します。",
+    description: "配置と音づくりを、必要な順番で編集します。",
   },
   preview: {
-    label: "すぐ試す",
-    description: "リスナーを動かして、音の変化を手軽に試します。",
+    label: "聴く",
+    description: "音のある部屋を、すぐに歩いて試します。",
   },
   experience: {
-    label: "聴いて歩く",
+    label: "分析",
     description: "部屋を歩きながら、音の届き方を体験・分析します。",
   },
   developer: {
@@ -42,7 +42,7 @@ export const modeCopy: Record<
 export const audioStatusLabels: Record<AudioStatus, string> = {
   idle: "停止中",
   starting: "準備中…",
-  ready: "再生できます",
+  ready: "音が出ています",
   muted: "緊急停止中",
   error: "エラー",
 };
@@ -65,12 +65,12 @@ export const editorTabCopy: Record<
   { label: string; description: string }
 > = {
   spatial: {
-    label: "空間",
-    description: "部屋の形と、スピーカーや人の位置を編集します。",
+    label: "配置",
+    description: "部屋にスピーカー、マイク、人を置きます。",
   },
   graph: {
-    label: "音の流れ",
-    description: "音を作る処理を線でつなぎます。最初はそのままでも使えます。",
+    label: "音づくり",
+    description: "音源と加工を編集します。追加した機器は自動で接続されます。",
   },
   performance: {
     label: "演奏パネル",

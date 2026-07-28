@@ -74,14 +74,14 @@ export function SpatialWorkspace({
             type="button"
             onClick={() => setPresentationMode("listening")}
           >
-            聴く
+            シンプル
           </button>
           <button
             aria-pressed={presentationMode === "analysis"}
             type="button"
             onClick={() => setPresentationMode("analysis")}
           >
-            分析
+            分析を表示
           </button>
         </div>
         <label>
@@ -99,6 +99,9 @@ export function SpatialWorkspace({
         </label>
         <span className="movement-help">
           移動: WASDキー／部屋をクリック · 向き: マウス · 試聴切替: Mキー
+        </span>
+        <span className="movement-help-mobile">
+          部屋をタップして移動 · 人をドラッグして向きを変更
         </span>
       </div>
 

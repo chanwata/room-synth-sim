@@ -5,10 +5,14 @@ import type {
   VirtualMicrophone,
 } from "../../domain/entities/entities";
 import type {
+  GraphEdge,
   GraphNode,
   GraphNodeType,
 } from "../../domain/graph/graph";
-import { createGraphNode } from "../../domain/graph/nodeDefinitions";
+import {
+  createGraphNode,
+  graphNodeDefinitions,
+} from "../../domain/graph/nodeDefinitions";
 import type { ProjectSnapshot } from "../../domain/project/project";
 import { createWallsFromPolygon } from "../../domain/room/room";
 import type { Id, Vec2 } from "../../domain/shared/types";
@@ -336,6 +340,138 @@ function boundSpatialNode(
   };
 }
 
+function automaticEdge(
+  sourceNodeId: Id,
+  sourcePort: string,
+  targetNodeId: Id,
+  targetPort = "in",
+): GraphEdge {
+  return {
+    id: createId("edge-auto"),
+    sourceNodeId,
+    sourcePort,
+    targetNodeId,
+    targetPort,
+  };
+}
+
+function addAutoConnectedBoundNode(
+  graph: ProjectSnapshot["synthGraph"],
+  node: GraphNode,
+): ProjectSnapshot["synthGraph"] {
+  const graphWithNode = {
+    ...graph,
+    nodes: [...graph.nodes, node],
+  };
+
+  if (node.type === "SpeakerOutput") {
+    const outputNodeIds = new Set(
+      graph.nodes
+        .filter(
+          (candidate) =>
+            candidate.type === "SpeakerOutput" ||
+            candidate.type === "MonitorOutput",
+        )
+        .map((candidate) => candidate.id),
+    );
+    const existingOutputEdge = graph.edges.find((edge) =>
+      outputNodeIds.has(edge.targetNodeId),
+    );
+    if (existingOutputEdge !== undefined) {
+      return {
+        ...graphWithNode,
+        edges: [
+          ...graph.edges,
+          automaticEdge(
+            existingOutputEdge.sourceNodeId,
+            existingOutputEdge.sourcePort,
+            node.id,
+          ),
+        ],
+      };
+    }
+
+    const fallbackSource = [...graph.nodes].reverse().find((candidate) =>
+      graphNodeDefinitions[candidate.type].outputs.some(
+        (port) => port.kind === "audio",
+      ),
+    );
+    const outputPort =
+      fallbackSource === undefined
+        ? undefined
+        : graphNodeDefinitions[fallbackSource.type].outputs.find(
+            (port) => port.kind === "audio",
+          );
+    return fallbackSource === undefined || outputPort === undefined
+      ? graphWithNode
+      : {
+          ...graphWithNode,
+          edges: [
+            ...graph.edges,
+            automaticEdge(fallbackSource.id, outputPort.id, node.id),
+          ],
+        };
+  }
+
+  if (node.type !== "VirtualMicrophone") {
+    return graphWithNode;
+  }
+
+  const mixer = graph.nodes.find(
+    (candidate) =>
+      candidate.type === "Mixer" || candidate.type === "MatrixMixer",
+  );
+  if (mixer !== undefined) {
+    return {
+      ...graphWithNode,
+      edges: [
+        ...graph.edges,
+        automaticEdge(node.id, "out", mixer.id),
+      ],
+    };
+  }
+
+  const speakerOutputIds = new Set(
+    graph.nodes
+      .filter((candidate) => candidate.type === "SpeakerOutput")
+      .map((candidate) => candidate.id),
+  );
+  const outputEdge = graph.edges.find((edge) =>
+    speakerOutputIds.has(edge.targetNodeId),
+  );
+  if (outputEdge === undefined) {
+    return graphWithNode;
+  }
+
+  const outputNode = graph.nodes.find(
+    (candidate) => candidate.id === outputEdge.targetNodeId,
+  );
+  const mixerNode = createGraphNode("Mixer", createId("mixer-auto"), {
+    x:
+      outputNode === undefined
+        ? node.position.x + 220
+        : Math.max(node.position.x + 180, outputNode.position.x - 200),
+    y:
+      outputNode === undefined
+        ? node.position.y
+        : (node.position.y + outputNode.position.y) / 2,
+  });
+  return {
+    ...graphWithNode,
+    nodes: [...graphWithNode.nodes, mixerNode],
+    edges: [
+      ...graph.edges.filter((edge) => edge.id !== outputEdge.id),
+      automaticEdge(
+        outputEdge.sourceNodeId,
+        outputEdge.sourcePort,
+        mixerNode.id,
+      ),
+      automaticEdge(node.id, "out", mixerNode.id),
+      automaticEdge(mixerNode.id, "out", outputEdge.targetNodeId),
+    ],
+  };
+}
+
 function removeBoundSpatialNodes(
   project: ProjectSnapshot,
   type: Extract<GraphNodeType, "SpeakerOutput" | "VirtualMicrophone">,
@@ -380,10 +516,10 @@ export function addEntity(
         return {
           ...project,
           speakers: [...project.speakers, speaker],
-          synthGraph: {
-            ...project.synthGraph,
-            nodes: [...project.synthGraph.nodes, outputNode],
-          },
+          synthGraph: addAutoConnectedBoundNode(
+            project.synthGraph,
+            outputNode,
+          ),
         };
       },
       selection: { kind, id: speaker.id },
@@ -404,10 +540,10 @@ export function addEntity(
             ...project.virtualMicrophones,
             microphone,
           ],
-          synthGraph: {
-            ...project.synthGraph,
-            nodes: [...project.synthGraph.nodes, inputNode],
-          },
+          synthGraph: addAutoConnectedBoundNode(
+            project.synthGraph,
+            inputNode,
+          ),
         };
       },
       selection: { kind, id: microphone.id },
@@ -494,10 +630,10 @@ export function duplicateEntity(
             graphOutputPortId: `${duplicatedId}:output`,
           },
         ],
-        synthGraph: {
-          ...project.synthGraph,
-          nodes: [...project.synthGraph.nodes, outputNode],
-        },
+        synthGraph: addAutoConnectedBoundNode(
+          project.synthGraph,
+          outputNode,
+        ),
       };
     }
 
@@ -526,10 +662,10 @@ export function duplicateEntity(
             graphInputPortId: `${duplicatedId}:input`,
           },
         ],
-        synthGraph: {
-          ...project.synthGraph,
-          nodes: [...project.synthGraph.nodes, inputNode],
-        },
+        synthGraph: addAutoConnectedBoundNode(
+          project.synthGraph,
+          inputNode,
+        ),
       };
     }
 

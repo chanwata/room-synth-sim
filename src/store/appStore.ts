@@ -82,13 +82,13 @@ function withUpdatedTimestamp(project: ProjectSnapshot): ProjectSnapshot {
 const initialProject = cloneProject(sampleProject);
 
 export const useAppStore = create<AppState>((set, get) => ({
-  mode: "edit",
+  mode: "preview",
   audioStatus: "idle",
   emergencyMuted: false,
   project: initialProject,
   selected: null,
   monitorBodyId: initialProject.bodies[0]?.id ?? null,
-  presentationMode: "analysis",
+  presentationMode: "listening",
   analysisLayers: {
     speakerReach: true,
     speakerToEar: true,

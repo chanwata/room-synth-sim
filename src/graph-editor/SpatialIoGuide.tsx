@@ -36,27 +36,27 @@ export function SpatialIoGuide({
   return (
     <section aria-label="空間との接続ガイド" className="spatial-io-guide">
       <div className="signal-flow-explainer">
-        <p className="eyebrow">空間とシンセをつなぐ3ステップ</p>
+        <p className="eyebrow">配置と音づくりは自動でつながります</p>
         <ol>
           <li>
             <span>1</span>
             <div>
               <strong>空間に置く</strong>
-              <small>空間タブでスピーカーと仮想マイクを配置</small>
+              <small>配置タブでスピーカーとマイクを追加</small>
             </div>
           </li>
           <li>
             <span>2</span>
             <div>
               <strong>部屋へ音を出す</strong>
-              <small>シンセ → スピーカー出力 → 部屋</small>
+              <small>追加したスピーカーへ自動で出力</small>
             </div>
           </li>
           <li>
             <span>3</span>
             <div>
               <strong>部屋の音を戻す</strong>
-              <small>部屋 → 仮想マイク入力 → シンセの加工</small>
+              <small>追加したマイクを安全な音量で自動接続</small>
             </div>
           </li>
         </ol>
