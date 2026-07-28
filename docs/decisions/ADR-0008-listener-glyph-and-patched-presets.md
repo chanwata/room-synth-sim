@@ -4,6 +4,8 @@
 
 Accepted
 
+人物記号の配色と造形はADR-0010で更新された。プリセット接続に関する判断は引き続き有効。
+
 ## Decision
 
 - People use a top-down glyph with separate shoulders, head, hair line, eyes, nose direction, and left/right ear markers.

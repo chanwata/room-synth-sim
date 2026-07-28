@@ -2751,7 +2751,7 @@ h1 {
 }
 
 .palette-buttons .add-performer {
-  border-top: 0.55rem solid var(--bauhaus-red);
+  border-top: 0.55rem solid var(--bauhaus-ink);
 }
 
 .entity-list {
@@ -2795,26 +2795,26 @@ h1 {
 
 .body-dot {
   position: relative;
-  width: 0.75rem;
-  height: 0.42rem;
-  margin-top: 0.24rem;
+  width: 0.68rem;
+  height: 0.68rem;
+  margin-right: 0.12rem;
   border: 1px solid var(--bauhaus-ink);
-  border-radius: 50% 50% 18% 18%;
+  border-radius: 50%;
   background: var(--bauhaus-ink);
   flex: 0 0 auto;
 }
 
 .body-dot::before {
   position: absolute;
-  top: -0.37rem;
-  left: 50%;
-  width: 0.42rem;
-  height: 0.42rem;
-  border: 1px solid var(--bauhaus-ink);
+  top: 50%;
+  left: 100%;
+  width: 0.46rem;
+  height: 0.46rem;
+  border: 1px solid var(--bauhaus-white);
   border-radius: 50%;
-  background: var(--bauhaus-white);
+  background: var(--bauhaus-ink);
   content: "";
-  transform: translateX(-50%);
+  transform: translate(-28%, -50%);
 }
 
 .body-dot.listener-dot {
@@ -2822,12 +2822,26 @@ h1 {
 }
 
 .body-dot.performer-dot {
-  background: var(--bauhaus-red);
+  background: var(--bauhaus-ink);
+}
+
+.body-dot.performer-dot::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.2rem;
+  height: 0.2rem;
+  background: var(--bauhaus-white);
+  content: "";
+  transform: translate(-50%, -50%);
 }
 
 .monitor-badge {
-  color: var(--bauhaus-blue);
+  color: var(--bauhaus-ink);
   font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2rem;
 }
 
 .editor-toolbar,
