@@ -450,121 +450,150 @@ function drawScene(
     const monitored = body.id === monitorBodyId;
     const center = toScreen(body.position, transform);
     const roleColor =
-      body.role === "performer" ? BAUHAUS_RED : BAUHAUS_INK;
-    const shoulderFill = body.enabled ? roleColor : BAUHAUS_PAPER;
+      body.role === "performer" ? BAUHAUS_RED : BAUHAUS_BLUE;
     const neckLeft = orientedScreenPoint(
       center,
       body.orientationRad,
-      -5,
+      -4,
       5,
     );
     const shoulderLeft = orientedScreenPoint(
       center,
       body.orientationRad,
-      -9,
+      -10,
+      14,
+    );
+    const upperArmLeft = orientedScreenPoint(
+      center,
+      body.orientationRad,
+      -17,
       15,
     );
     const rearLeft = orientedScreenPoint(
       center,
       body.orientationRad,
-      -23,
+      -28,
       9,
+    );
+    const rearCenter = orientedScreenPoint(
+      center,
+      body.orientationRad,
+      -30,
+      0,
     );
     const rearRight = orientedScreenPoint(
       center,
       body.orientationRad,
-      -23,
+      -28,
       -9,
+    );
+    const upperArmRight = orientedScreenPoint(
+      center,
+      body.orientationRad,
+      -17,
+      -15,
     );
     const shoulderRight = orientedScreenPoint(
       center,
       body.orientationRad,
-      -9,
-      -15,
+      -10,
+      -14,
     );
     const neckRight = orientedScreenPoint(
       center,
       body.orientationRad,
-      -5,
+      -4,
       -5,
     );
 
     const haloGraphic = new GraphicsConstructor();
-    if (selectedBody) {
+    if (monitored) {
       haloGraphic
-        .circle(center.x, center.y, 24)
-        .stroke({ color: BAUHAUS_YELLOW, width: 4 });
+        .circle(center.x, center.y, 27)
+        .stroke({ color: BAUHAUS_BLUE, alpha: 0.9, width: 3 });
     }
 
-    if (monitored) {
-      const monitorRadius = selectedBody ? 30 : 24;
-      const monitorStart = body.orientationRad + Math.PI - 0.82;
-      const monitorEnd = body.orientationRad + Math.PI + 0.82;
+    if (selectedBody) {
       haloGraphic
-        .arc(
-          center.x,
-          center.y,
-          monitorRadius,
-          monitorStart,
-          monitorEnd,
-        )
-        .stroke({ color: BAUHAUS_BLUE, width: 4 });
+        .circle(center.x, center.y, 32)
+        .stroke({ color: BAUHAUS_YELLOW, width: 4 });
     }
     app.stage.addChild(haloGraphic);
 
     const torsoPoints = screenPolygon([
       neckLeft,
       shoulderLeft,
+      upperArmLeft,
       rearLeft,
+      rearCenter,
       rearRight,
+      upperArmRight,
       shoulderRight,
       neckRight,
     ]);
     const bodyGraphic = new GraphicsConstructor()
       .poly(torsoPoints, true)
-      .fill({ color: shoulderFill })
-      .stroke({ color: BAUHAUS_INK, width: 1.75 })
-      .circle(center.x, center.y, 9.5)
+      .fill({
+        color: body.enabled ? roleColor : BAUHAUS_PAPER,
+        alpha: body.enabled ? 0.96 : 1,
+      })
+      .stroke({ color: BAUHAUS_INK, width: 2 })
+      .moveTo(shoulderLeft.x, shoulderLeft.y)
+      .lineTo(shoulderRight.x, shoulderRight.y)
+      .stroke({ color: BAUHAUS_PAPER, alpha: 0.7, width: 1.5 })
+      .circle(center.x, center.y, 10.5)
       .fill({ color: BAUHAUS_PAPER })
       .stroke({ color: BAUHAUS_INK, width: 2.25 });
 
-    const faceBaseLeft = orientedScreenPoint(
+    const hairStart = body.orientationRad + Math.PI / 2;
+    const hairEnd = body.orientationRad + (Math.PI * 3) / 2;
+    const hairStartPoint = {
+      x: center.x + Math.cos(hairStart) * 8.3,
+      y: center.y + Math.sin(hairStart) * 8.3,
+    };
+    const leftEye = orientedScreenPoint(
       center,
       body.orientationRad,
-      5.5,
       3,
+      3.2,
     );
-    const faceTip = orientedScreenPoint(
+    const rightEye = orientedScreenPoint(
       center,
       body.orientationRad,
-      12,
+      3,
+      -3.2,
+    );
+    const nose = orientedScreenPoint(
+      center,
+      body.orientationRad,
+      10,
       0,
     );
-    const faceBaseRight = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      5.5,
-      -3,
-    );
     bodyGraphic
-      .poly(
-        screenPolygon([faceBaseLeft, faceTip, faceBaseRight]),
-        true,
-      )
-      .fill({ color: body.enabled ? roleColor : BAUHAUS_PAPER })
-      .stroke({ color: BAUHAUS_INK, width: 1.5 });
+      .moveTo(hairStartPoint.x, hairStartPoint.y)
+      .arc(center.x, center.y, 8.3, hairStart, hairEnd)
+      .stroke({ color: BAUHAUS_INK, width: 3.5 })
+      .circle(leftEye.x, leftEye.y, 1.15)
+      .circle(rightEye.x, rightEye.y, 1.15)
+      .fill({ color: BAUHAUS_INK })
+      .moveTo(center.x, center.y)
+      .lineTo(nose.x, nose.y)
+      .stroke({ color: roleColor, width: 2 })
+      .circle(nose.x, nose.y, 2)
+      .fill({ color: roleColor })
+      .stroke({ color: BAUHAUS_INK, width: 1 });
 
     if (!body.enabled) {
       const disabledStart = orientedScreenPoint(
         center,
         body.orientationRad,
-        -19,
-        8,
+        -26,
+        11,
       );
       const disabledEnd = orientedScreenPoint(
         center,
         body.orientationRad,
-        -10,
+        8,
         -11,
       );
       bodyGraphic
@@ -574,35 +603,40 @@ function drawScene(
     }
     app.stage.addChild(bodyGraphic);
 
-    const showEars =
-      selectedBody ||
-      monitored ||
-      (showTechnicalLayers && analysisLayers.speakerToEar);
-    if (showEars) {
-      const ears = computeEarPositions(body);
-      const leftEar = toScreen(ears.left, transform);
-      const rightEar = toScreen(ears.right, transform);
-      const leftOutward = body.orientationRad - Math.PI / 2;
-      const rightOutward = body.orientationRad + Math.PI / 2;
-      const earsGraphic = new GraphicsConstructor()
-        .arc(
-          leftEar.x,
-          leftEar.y,
-          3.4,
-          leftOutward - Math.PI / 2,
-          leftOutward + Math.PI / 2,
-        )
-        .stroke({ color: BAUHAUS_RED, width: 2.25 })
-        .arc(
-          rightEar.x,
-          rightEar.y,
-          3.4,
-          rightOutward - Math.PI / 2,
-          rightOutward + Math.PI / 2,
-        )
-        .stroke({ color: BAUHAUS_BLUE, width: 2.25 });
-      app.stage.addChild(earsGraphic);
-    }
+    const ears = computeEarPositions(body);
+    const leftEar = toScreen(ears.left, transform);
+    const rightEar = toScreen(ears.right, transform);
+    const earRadius = monitored ? 3.8 : 3.2;
+    const leftOutward = body.orientationRad - Math.PI / 2;
+    const rightOutward = body.orientationRad + Math.PI / 2;
+    const leftEarStart = {
+      x: leftEar.x + Math.cos(leftOutward - Math.PI / 2) * earRadius,
+      y: leftEar.y + Math.sin(leftOutward - Math.PI / 2) * earRadius,
+    };
+    const rightEarStart = {
+      x: rightEar.x + Math.cos(rightOutward - Math.PI / 2) * earRadius,
+      y: rightEar.y + Math.sin(rightOutward - Math.PI / 2) * earRadius,
+    };
+    const earsGraphic = new GraphicsConstructor()
+      .moveTo(leftEarStart.x, leftEarStart.y)
+      .arc(
+        leftEar.x,
+        leftEar.y,
+        earRadius,
+        leftOutward - Math.PI / 2,
+        leftOutward + Math.PI / 2,
+      )
+      .stroke({ color: BAUHAUS_RED, width: 2.25 })
+      .moveTo(rightEarStart.x, rightEarStart.y)
+      .arc(
+        rightEar.x,
+        rightEar.y,
+        earRadius,
+        rightOutward - Math.PI / 2,
+        rightOutward + Math.PI / 2,
+      )
+      .stroke({ color: BAUHAUS_BLUE, width: 2.25 });
+    app.stage.addChild(earsGraphic);
   }
 
   if (showTechnicalLayers) {

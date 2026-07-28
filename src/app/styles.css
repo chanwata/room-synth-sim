@@ -2357,15 +2357,15 @@ h1 {
   background: var(--bauhaus-white);
 }
 
-.preset-card:nth-child(2) {
+.preset-card:nth-child(4n + 2) {
   background: #f8e8e4;
 }
 
-.preset-card:nth-child(3) {
+.preset-card:nth-child(4n + 3) {
   background: #e4ebf5;
 }
 
-.preset-card:nth-child(4) {
+.preset-card:nth-child(4n + 4) {
   background: #f8edbb;
 }
 
@@ -2392,6 +2392,25 @@ h1 {
   font-family: ui-monospace, monospace;
 }
 
+.preset-ready {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--bauhaus-blue);
+  font-size: 0.65rem;
+  font-weight: 900;
+}
+
+.preset-ready > span {
+  display: grid;
+  width: 1.15rem;
+  height: 1.15rem;
+  place-items: center;
+  border: 1.5px solid var(--bauhaus-blue);
+  border-radius: 50%;
+  font-size: 0.7rem;
+}
+
 .preset-diagram {
   position: relative;
   display: flex;
@@ -2409,6 +2428,13 @@ h1 {
   border: 1.5px solid var(--bauhaus-ink);
   border-radius: 50%;
   background: var(--bauhaus-yellow);
+}
+
+.diagram-source.second {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.65rem;
+  transform: scale(0.7);
 }
 
 .diagram-process {

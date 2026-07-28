@@ -7,18 +7,25 @@ interface PresetLibraryProps {
 }
 
 function PresetDiagram({ id }: Pick<ProjectPreset, "id">) {
+  const hasSecondSource = id === "dual-drone";
+  const hasSecondOutput =
+    id === "stereo" || id === "noise-cloud" || id === "cross-delay";
+  const hasRoomReturn =
+    id === "microphone-feedback" || id === "room-granulator";
+
   return (
     <div
       aria-hidden="true"
       className={`preset-diagram preset-diagram-${id}`}
     >
       <span className="diagram-source" />
+      {hasSecondSource ? <span className="diagram-source second" /> : null}
       <i className="diagram-line" />
       <span className="diagram-process" />
       <i className="diagram-line" />
       <span className="diagram-output" />
-      {id === "stereo" ? <span className="diagram-output second" /> : null}
-      {id === "microphone-feedback" ? (
+      {hasSecondOutput ? <span className="diagram-output second" /> : null}
+      {hasRoomReturn ? (
         <>
           <span className="diagram-microphone" />
           <i className="diagram-return" />
@@ -39,7 +46,7 @@ export function PresetLibrary({
           <p className="eyebrow">セット例から始める</p>
           <h2>やりたいことに近い構成を選んでください</h2>
           <p>
-            現在の編集内容は退避され、「復元」ボタンで戻せます。
+            すべて音源・加工・スピーカーまで接続済みです。現在の編集内容は退避されます。
           </p>
         </div>
         <button type="button" onClick={onClose}>
@@ -59,6 +66,10 @@ export function PresetLibrary({
             </div>
             <h3>{preset.title}</h3>
             <p>{preset.summary}</p>
+            <span className="preset-ready">
+              <span aria-hidden="true">✓</span>
+              音づくり接続済み
+            </span>
             <PresetDiagram id={preset.id} />
             <div className="preset-flow">
               <span>音の流れ</span>

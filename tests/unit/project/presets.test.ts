@@ -1,14 +1,47 @@
 import { describe, expect, it } from "vitest";
 import { compileSynthGraph } from "../../../src/audio/compiler/compileGraph";
+import { graphNodeDefinitions } from "../../../src/domain/graph/nodeDefinitions";
 import { projectPresets } from "../../../src/domain/project/presets";
 
 describe("project presets", () => {
-  it("provides four valid and spatially bound example sets", () => {
-    expect(projectPresets).toHaveLength(4);
+  it("provides eight valid, fully patched example sets", () => {
+    expect(projectPresets).toHaveLength(8);
+    expect(new Set(projectPresets.map((preset) => preset.id)).size).toBe(8);
 
     for (const preset of projectPresets) {
       const project = preset.createProject(`test-${preset.id}`);
       expect(compileSynthGraph(project.synthGraph).ok).toBe(true);
+
+      for (const node of project.synthGraph.nodes) {
+        const definition = graphNodeDefinitions[node.type];
+        const audioInputIds = definition.inputs
+          .filter((port) => port.kind === "audio")
+          .map((port) => port.id);
+        const audioOutputIds = definition.outputs
+          .filter((port) => port.kind === "audio")
+          .map((port) => port.id);
+
+        if (audioInputIds.length > 0) {
+          expect(
+            project.synthGraph.edges.some(
+              (edge) =>
+                edge.targetNodeId === node.id &&
+                audioInputIds.includes(edge.targetPort),
+            ),
+            `${preset.id}: ${node.id} needs an audio input`,
+          ).toBe(true);
+        }
+        if (audioOutputIds.length > 0) {
+          expect(
+            project.synthGraph.edges.some(
+              (edge) =>
+                edge.sourceNodeId === node.id &&
+                audioOutputIds.includes(edge.sourcePort),
+            ),
+            `${preset.id}: ${node.id} needs an audio output`,
+          ).toBe(true);
+        }
+      }
 
       for (const speaker of project.speakers) {
         expect(
