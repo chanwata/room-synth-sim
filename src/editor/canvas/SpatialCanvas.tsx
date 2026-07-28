@@ -18,6 +18,10 @@ import { polygonBounds } from "../../simulation/geometry/polygon";
 import { orientBodyToward } from "../../simulation/movement/movement";
 import type { AcousticPath } from "../../simulation/acoustics/pathSolver";
 import { useAppStore, type AnalysisLayer } from "../../store/appStore";
+import {
+  bodyGlyphMetrics,
+  createBodyGlyphGeometry,
+} from "./bodyGlyphGeometry";
 
 interface CanvasTransform {
   scale: number;
@@ -173,24 +177,6 @@ function findSelection(
     }
   }
   return null;
-}
-
-function orientedScreenPoint(
-  center: Vec2,
-  orientationRad: number,
-  forwardPixels: number,
-  leftPixels: number,
-): Vec2 {
-  return {
-    x:
-      center.x +
-      Math.cos(orientationRad) * forwardPixels +
-      Math.sin(orientationRad) * leftPixels,
-    y:
-      center.y +
-      Math.sin(orientationRad) * forwardPixels -
-      Math.cos(orientationRad) * leftPixels,
-  };
 }
 
 function screenPolygon(points: readonly Vec2[]): number[] {
@@ -353,8 +339,7 @@ function drawScene(
         trajectoryGraphic.lineTo(point.x, point.y);
       }
       trajectoryGraphic.stroke({
-        color:
-          body.role === "performer" ? BAUHAUS_RED : BAUHAUS_INK,
+        color: BAUHAUS_INK,
         alpha: 0.5,
         width: 2,
       });
@@ -449,157 +434,51 @@ function drawScene(
     const selectedBody = selectionMatches(selected, "body", body.id);
     const monitored = body.id === monitorBodyId;
     const center = toScreen(body.position, transform);
-    const roleColor =
-      body.role === "performer" ? BAUHAUS_RED : BAUHAUS_BLUE;
-    const neckLeft = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      -4,
-      5,
-    );
-    const shoulderLeft = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      -10,
-      14,
-    );
-    const upperArmLeft = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      -17,
-      15,
-    );
-    const rearLeft = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      -28,
-      9,
-    );
-    const rearCenter = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      -30,
-      0,
-    );
-    const rearRight = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      -28,
-      -9,
-    );
-    const upperArmRight = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      -17,
-      -15,
-    );
-    const shoulderRight = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      -10,
-      -14,
-    );
-    const neckRight = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      -4,
-      -5,
-    );
+    const geometry = createBodyGlyphGeometry(center, body.orientationRad);
+    const bodyAlpha = body.enabled ? 1 : 0.24;
 
     const haloGraphic = new GraphicsConstructor();
     if (monitored) {
       haloGraphic
-        .circle(center.x, center.y, 27)
-        .stroke({ color: BAUHAUS_BLUE, alpha: 0.9, width: 3 });
+        .circle(center.x, center.y, bodyGlyphMetrics.monitoredRadius)
+        .stroke({ color: BAUHAUS_INK, alpha: 0.72, width: 2 });
     }
 
     if (selectedBody) {
       haloGraphic
-        .circle(center.x, center.y, 32)
-        .stroke({ color: BAUHAUS_YELLOW, width: 4 });
+        .circle(center.x, center.y, bodyGlyphMetrics.selectedRadius)
+        .stroke({ color: BAUHAUS_INK, width: 3.5 });
     }
     app.stage.addChild(haloGraphic);
 
-    const torsoPoints = screenPolygon([
-      neckLeft,
-      shoulderLeft,
-      upperArmLeft,
-      rearLeft,
-      rearCenter,
-      rearRight,
-      upperArmRight,
-      shoulderRight,
-      neckRight,
-    ]);
     const bodyGraphic = new GraphicsConstructor()
-      .poly(torsoPoints, true)
-      .fill({
-        color: body.enabled ? roleColor : BAUHAUS_PAPER,
-        alpha: body.enabled ? 0.96 : 1,
-      })
-      .stroke({ color: BAUHAUS_INK, width: 2 })
-      .moveTo(shoulderLeft.x, shoulderLeft.y)
-      .lineTo(shoulderRight.x, shoulderRight.y)
-      .stroke({ color: BAUHAUS_PAPER, alpha: 0.7, width: 1.5 })
-      .circle(center.x, center.y, 10.5)
-      .fill({ color: BAUHAUS_PAPER })
-      .stroke({ color: BAUHAUS_INK, width: 2.25 });
+      .circle(
+        geometry.torsoCenter.x,
+        geometry.torsoCenter.y,
+        bodyGlyphMetrics.torsoRadius,
+      )
+      .fill({ color: BAUHAUS_INK, alpha: bodyAlpha })
+      .circle(
+        geometry.headCenter.x,
+        geometry.headCenter.y,
+        bodyGlyphMetrics.headRadius,
+      )
+      .fill({ color: BAUHAUS_INK, alpha: bodyAlpha })
+      .stroke({ color: BAUHAUS_PAPER, alpha: body.enabled ? 1 : 0.7, width: 2 })
+      .poly(screenPolygon(geometry.directionNotch), true)
+      .fill({ color: BAUHAUS_PAPER, alpha: body.enabled ? 1 : 0.76 });
 
-    const hairStart = body.orientationRad + Math.PI / 2;
-    const hairEnd = body.orientationRad + (Math.PI * 3) / 2;
-    const hairStartPoint = {
-      x: center.x + Math.cos(hairStart) * 8.3,
-      y: center.y + Math.sin(hairStart) * 8.3,
-    };
-    const leftEye = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      3,
-      3.2,
-    );
-    const rightEye = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      3,
-      -3.2,
-    );
-    const nose = orientedScreenPoint(
-      center,
-      body.orientationRad,
-      10,
-      0,
-    );
-    bodyGraphic
-      .moveTo(hairStartPoint.x, hairStartPoint.y)
-      .arc(center.x, center.y, 8.3, hairStart, hairEnd)
-      .stroke({ color: BAUHAUS_INK, width: 3.5 })
-      .circle(leftEye.x, leftEye.y, 1.15)
-      .circle(rightEye.x, rightEye.y, 1.15)
-      .fill({ color: BAUHAUS_INK })
-      .moveTo(center.x, center.y)
-      .lineTo(nose.x, nose.y)
-      .stroke({ color: roleColor, width: 2 })
-      .circle(nose.x, nose.y, 2)
-      .fill({ color: roleColor })
-      .stroke({ color: BAUHAUS_INK, width: 1 });
+    if (body.role === "performer") {
+      bodyGraphic
+        .poly(screenPolygon(geometry.performerMark), true)
+        .fill({ color: BAUHAUS_PAPER, alpha: body.enabled ? 1 : 0.76 });
+    }
 
     if (!body.enabled) {
-      const disabledStart = orientedScreenPoint(
-        center,
-        body.orientationRad,
-        -26,
-        11,
-      );
-      const disabledEnd = orientedScreenPoint(
-        center,
-        body.orientationRad,
-        8,
-        -11,
-      );
       bodyGraphic
-        .moveTo(disabledStart.x, disabledStart.y)
-        .lineTo(disabledEnd.x, disabledEnd.y)
-        .stroke({ color: roleColor, width: 2.5 });
+        .moveTo(center.x - 14, center.y - 14)
+        .lineTo(center.x + 14, center.y + 14)
+        .stroke({ color: BAUHAUS_INK, width: 2.5 });
     }
     app.stage.addChild(bodyGraphic);
 
@@ -626,7 +505,7 @@ function drawScene(
         leftOutward - Math.PI / 2,
         leftOutward + Math.PI / 2,
       )
-      .stroke({ color: BAUHAUS_RED, width: 2.25 })
+      .stroke({ color: BAUHAUS_INK, alpha: bodyAlpha, width: 2.25 })
       .moveTo(rightEarStart.x, rightEarStart.y)
       .arc(
         rightEar.x,
@@ -635,7 +514,7 @@ function drawScene(
         rightOutward - Math.PI / 2,
         rightOutward + Math.PI / 2,
       )
-      .stroke({ color: BAUHAUS_BLUE, width: 2.25 });
+      .stroke({ color: BAUHAUS_INK, alpha: bodyAlpha, width: 2.25 });
     app.stage.addChild(earsGraphic);
   }
 
