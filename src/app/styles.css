@@ -2662,6 +2662,12 @@ h1 {
   background: var(--bauhaus-ink);
 }
 
+.body-dot.performer-dot {
+  border-radius: 0;
+  background: var(--bauhaus-red);
+  transform: rotate(45deg) scale(0.82);
+}
+
 .monitor-badge {
   color: var(--bauhaus-blue);
   font-weight: 800;
