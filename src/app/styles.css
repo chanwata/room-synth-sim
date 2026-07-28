@@ -2658,14 +2658,35 @@ h1 {
 }
 
 .body-dot {
+  position: relative;
+  width: 0.75rem;
+  height: 0.42rem;
+  margin-top: 0.24rem;
+  border: 1px solid var(--bauhaus-ink);
+  border-radius: 50% 50% 18% 18%;
+  background: var(--bauhaus-ink);
+  flex: 0 0 auto;
+}
+
+.body-dot::before {
+  position: absolute;
+  top: -0.37rem;
+  left: 50%;
+  width: 0.42rem;
+  height: 0.42rem;
+  border: 1px solid var(--bauhaus-ink);
   border-radius: 50%;
+  background: var(--bauhaus-white);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.body-dot.listener-dot {
   background: var(--bauhaus-ink);
 }
 
 .body-dot.performer-dot {
-  border-radius: 0;
   background: var(--bauhaus-red);
-  transform: rotate(45deg) scale(0.82);
 }
 
 .monitor-badge {
