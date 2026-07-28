@@ -1,141 +1,21 @@
-import type {
-  Body,
-  Speaker,
-  VirtualMicrophone,
-} from "../entities/entities";
-import type {
-  GraphEdge,
-  GraphNode,
-  GraphNodeType,
-  GraphParameterValue,
-  SynthGraph,
-} from "../graph/graph";
-import { createGraphNode } from "../graph/nodeDefinitions";
-import { createInitialProjectHistory } from "../history/history";
-import type { Id, Vec2 } from "../shared/types";
-import { sampleProject, type ProjectSnapshot } from "./project";
+import type { Id } from "../shared/types";
+import { advancedProjectPresets } from "./advancedPresets";
+import {
+  edge,
+  graphNode,
+  listener,
+  microphone,
+  projectFromPreset,
+  speaker,
+} from "./presetFactory";
+import type { ProjectSnapshot } from "./project";
+import type { ProjectPreset } from "./presetTypes";
 
-export type ProjectPresetId =
-  | "starter"
-  | "stereo"
-  | "delay"
-  | "microphone-feedback"
-  | "dual-drone"
-  | "noise-cloud"
-  | "cross-delay"
-  | "room-granulator";
-
-export interface ProjectPreset {
-  id: ProjectPresetId;
-  title: string;
-  summary: string;
-  signalFlow: string;
-  tags: readonly string[];
-  createProject: (projectId?: Id) => ProjectSnapshot;
-}
-
-function graphNode(
-  type: GraphNodeType,
-  id: Id,
-  position: Vec2,
-  params: Record<string, GraphParameterValue> = {},
-): GraphNode {
-  const node = createGraphNode(type, id, position);
-  return {
-    ...node,
-    params: { ...node.params, ...params },
-  };
-}
-
-function edge(
-  id: Id,
-  sourceNodeId: Id,
-  targetNodeId: Id,
-): GraphEdge {
-  return {
-    id,
-    sourceNodeId,
-    sourcePort: "out",
-    targetNodeId,
-    targetPort: "in",
-  };
-}
-
-function speaker(
-  id: Id,
-  name: string,
-  position: Vec2,
-  orientationRad: number,
-): Speaker {
-  return {
-    id,
-    name,
-    position,
-    orientationRad,
-    directivity: { type: "cardioid", rearAttenuationDb: -12 },
-    maxGain: 0.8,
-    delayMs: 0,
-    enabled: true,
-    graphOutputPortId: `${id}:output`,
-  };
-}
-
-function microphone(
-  id: Id,
-  name: string,
-  position: Vec2,
-): VirtualMicrophone {
-  return {
-    id,
-    name,
-    position,
-    orientationRad: 0,
-    directivity: { type: "omni" },
-    sensitivity: 1,
-    inputGain: 1,
-    enabled: true,
-    graphInputPortId: `${id}:input`,
-  };
-}
-
-function listener(position: Vec2): Body {
-  return {
-    id: "listener-1",
-    name: "リスナー",
-    role: "listener",
-    position,
-    velocity: { x: 0, y: 0 },
-    orientationRad: -Math.PI / 2,
-    radiusX: 0.22,
-    radiusY: 0.16,
-    earOffset: 0.09,
-    behaviorMode: "static",
-    enabled: true,
-  };
-}
-
-function projectFromPreset(
-  name: string,
-  speakers: Speaker[],
-  virtualMicrophones: VirtualMicrophone[],
-  bodies: Body[],
-  synthGraph: SynthGraph,
-  projectId?: Id,
-): ProjectSnapshot {
-  const project = structuredClone(sampleProject);
-  return {
-    ...project,
-    id: projectId ?? `preset-${globalThis.crypto.randomUUID()}`,
-    name,
-    updatedAt: new Date().toISOString(),
-    speakers,
-    virtualMicrophones,
-    bodies,
-    synthGraph,
-    history: createInitialProjectHistory(),
-    assets: [],
-  };
-}
+export type {
+  PresetCategory,
+  ProjectPreset,
+  ProjectPresetId,
+} from "./presetTypes";
 
 function createStarterProject(projectId?: Id): ProjectSnapshot {
   const speakers = [
@@ -629,6 +509,7 @@ function createRoomGranulatorProject(projectId?: Id): ProjectSnapshot {
 export const projectPresets: readonly ProjectPreset[] = [
   {
     id: "starter",
+    category: "basic",
     title: "基本セット",
     summary: "1台のスピーカーで、音源から部屋へ音を出す最小構成です。",
     signalFlow: "オシレーター → 音量 → スピーカー",
@@ -637,6 +518,7 @@ export const projectPresets: readonly ProjectPreset[] = [
   },
   {
     id: "stereo",
+    category: "space",
     title: "ステレオ",
     summary: "左右2台のスピーカーへ同じ音を送り、配置の違いを試せます。",
     signalFlow: "音源 → フィルター → 左右のスピーカー",
@@ -645,6 +527,7 @@ export const projectPresets: readonly ProjectPreset[] = [
   },
   {
     id: "delay",
+    category: "rhythm",
     title: "ディレイ",
     summary: "繰り返す音と部屋の響きを組み合わせて試すセットです。",
     signalFlow: "音源 → ディレイ → フィルター → スピーカー",
@@ -653,6 +536,7 @@ export const projectPresets: readonly ProjectPreset[] = [
   },
   {
     id: "microphone-feedback",
+    category: "feedback",
     title: "マイク・フィードバック",
     summary: "部屋で拾った音を仮想マイクからシンセへ戻す構成です。",
     signalFlow: "部屋 → 仮想マイク → 加工 → スピーカー → 部屋",
@@ -661,6 +545,7 @@ export const projectPresets: readonly ProjectPreset[] = [
   },
   {
     id: "dual-drone",
+    category: "texture",
     title: "デュアル・ドローン",
     summary: "2つの低い音を混ぜ、歪みとフィルターで厚い持続音を作ります。",
     signalFlow: "2音源 → ミキサー → 歪み → フィルター → スピーカー",
@@ -669,6 +554,7 @@ export const projectPresets: readonly ProjectPreset[] = [
   },
   {
     id: "noise-cloud",
+    category: "texture",
     title: "ノイズ・クラウド",
     summary: "細かなノイズの粒を左右へ広げ、空間を歩いて質感を探せます。",
     signalFlow: "ノイズ → フィルター → グラニュラー → 左右スピーカー",
@@ -677,6 +563,7 @@ export const projectPresets: readonly ProjectPreset[] = [
   },
   {
     id: "cross-delay",
+    category: "rhythm",
     title: "クロス・ディレイ",
     summary: "短い反復と長い反復を別々のスピーカーへ送り分けます。",
     signalFlow: "音源 → 2つのディレイ → 左右スピーカー",
@@ -685,10 +572,12 @@ export const projectPresets: readonly ProjectPreset[] = [
   },
   {
     id: "room-granulator",
+    category: "feedback",
     title: "ルーム・グラニュラー",
     summary: "部屋の音を拾い、細かな粒へ変えて安全な音量で戻します。",
     signalFlow: "部屋 → マイク → グラニュラー → 加工 → スピーカー",
     tags: ["仮想マイク", "パッチ済み"],
     createProject: createRoomGranulatorProject,
   },
+  ...advancedProjectPresets,
 ];
