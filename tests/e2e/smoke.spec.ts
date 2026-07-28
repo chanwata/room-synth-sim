@@ -181,6 +181,8 @@ test("loads an example set and explains spatial audio connections", async ({
   await page
     .getByRole("button", { name: "セット例", exact: true })
     .click();
+  await expect(page.locator(".preset-card")).toHaveCount(8);
+  await expect(page.getByText("音づくり接続済み")).toHaveCount(8);
   await page
     .getByRole("button", { name: "「マイク・フィードバック」を読み込む" })
     .click();
