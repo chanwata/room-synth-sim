@@ -1,4 +1,47 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function expectPageToFitViewport(page: Page) {
+  const dimensions = await page.evaluate(() => ({
+    innerHeight: window.innerHeight,
+    scrollHeight: document.documentElement.scrollHeight,
+    scrollY: window.scrollY,
+  }));
+
+  expect(dimensions.scrollHeight).toBeLessThanOrEqual(
+    dimensions.innerHeight + 1,
+  );
+  expect(dimensions.scrollY).toBe(0);
+}
+
+test("fits the core workflow in a MacBook Air Chrome viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+
+  await expect(
+    page.getByRole("region", { name: "はじめてガイド" }),
+  ).toBeVisible();
+  await expectPageToFitViewport(page);
+
+  await page.getByRole("button", { name: "あとで見る" }).click();
+  await expect(page.getByLabel("部屋の空間キャンバス")).toBeVisible();
+  await expectPageToFitViewport(page);
+
+  await page.getByRole("button", { name: "つくる", exact: true }).click();
+  await expect(page.getByLabel("部屋の空間キャンバス")).toBeVisible();
+  await expectPageToFitViewport(page);
+
+  await page
+    .getByRole("button", { name: "音づくり", exact: true })
+    .click();
+  await expect(page.locator(".graph-canvas")).toBeVisible();
+  await expectPageToFitViewport(page);
+
+  await page.getByRole("button", { name: "セット例", exact: true }).click();
+  await expect(page.getByRole("region", { name: "セット例" })).toBeVisible();
+  await expectPageToFitViewport(page);
+});
 
 test("loads the Phase 0 shell and switches mode", async ({ page }) => {
   await page.goto("/");
@@ -11,11 +54,7 @@ test("loads the Phase 0 shell and switches mode", async ({ page }) => {
   await page
     .getByRole("button", { name: "音声を診断する" })
     .click();
-  await expect(
-    page.getByRole("heading", {
-      name: "音声処理の状態や負荷、音の経路を確認します。",
-    }),
-  ).toBeVisible();
+  await expect(page.getByText("音声エンジン", { exact: true })).toBeVisible();
 });
 
 test("emergency stop is always available", async ({ page }) => {
@@ -240,6 +279,7 @@ test("captures four history layers and branches from the past", async ({
 
 test("exports and imports a .roomsynth package", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "あとで見る" }).click();
   await page.getByText("プロジェクト", { exact: true }).click();
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "ファイルに書き出す" }).click();
@@ -257,6 +297,7 @@ test("exports and imports a .roomsynth package", async ({ page }) => {
 
 test("restores a manual recovery snapshot", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "あとで見る" }).click();
   await page.getByText("プロジェクト", { exact: true }).click();
   await page.getByRole("button", { name: "端末に保存" }).click();
   await expect(page.getByText("保存しました")).toBeVisible();

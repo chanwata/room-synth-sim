@@ -3661,3 +3661,342 @@ h1 {
     border-top: 2px solid var(--bauhaus-ink);
   }
 }
+
+/*
+ * Laptop workspace: a maximized MacBook Air Chrome window is wide but short.
+ * Keep the page itself fixed and give the remaining height to the active tool.
+ * Dense or optional content scrolls inside its own panel instead of moving the
+ * global navigation and emergency stop off screen.
+ */
+@media (min-width: 981px) and (max-height: 900px) {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    display: grid;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0.5rem 0.65rem;
+    grid-template-rows: 4.25rem 3.25rem minmax(0, 1fr);
+    gap: 0.45rem;
+    overflow: hidden;
+    border-right-width: 0.45rem;
+  }
+
+  .topbar {
+    min-height: 0;
+    height: 4.25rem;
+  }
+
+  .brand-geometry {
+    width: 4rem;
+  }
+
+  .brand-lockup > div:last-child {
+    padding: 0.45rem 0.8rem;
+  }
+
+  .brand-lockup .eyebrow {
+    margin-bottom: 0.2rem;
+    font-size: 0.55rem;
+  }
+
+  .brand-lockup h1 {
+    font-size: clamp(2rem, 3.4vw, 2.8rem);
+    line-height: 0.82;
+  }
+
+  .brand-triangle {
+    border-right-width: 1.25rem;
+    border-bottom-width: 2.2rem;
+    border-left-width: 1.25rem;
+  }
+
+  .audio-controls {
+    position: relative;
+    height: 100%;
+    min-width: min(31rem, 48%);
+    grid-template:
+      "status start emergency" minmax(0, 1fr) /
+      minmax(8rem, 0.8fr) minmax(11rem, 1fr) minmax(6.5rem, 0.55fr);
+  }
+
+  .audio-controls .status,
+  .audio-start-button,
+  .emergency-button {
+    min-height: 0;
+  }
+
+  .audio-error {
+    position: absolute;
+    z-index: 70;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    width: min(34rem, calc(100vw - 1.3rem));
+    border: 2px solid var(--bauhaus-ink);
+    background: var(--bauhaus-white);
+    box-shadow: 0.3rem 0.3rem 0 var(--bauhaus-ink);
+  }
+
+  .app-navigation {
+    height: 3.25rem;
+    min-height: 0;
+    margin: 0;
+    overflow: visible;
+  }
+
+  .app-navigation .mode-tabs {
+    height: 100%;
+  }
+
+  .mode-tab,
+  .project-toolbar > button,
+  .toolbar-menu > summary {
+    min-height: 0;
+    height: 100%;
+  }
+
+  .project-toolbar,
+  .toolbar-menu {
+    height: 100%;
+  }
+
+  .project-toolbar output {
+    min-height: 0;
+  }
+
+  .mode-heading {
+    display: none;
+  }
+
+  .workspace {
+    width: min(1380px, 100%);
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .experience-workspace,
+  .editor-root,
+  .editor-workspace,
+  .graph-workspace,
+  .performance-builder,
+  .history-workspace,
+  .developer-workspace {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .experience-workspace {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .experience-workspace.analysis {
+    grid-template:
+      "toolbar toolbar" auto
+      "canvas drawer" minmax(0, 1fr) /
+      minmax(0, 1fr) 18rem;
+  }
+
+  .experience-workspace.listening {
+    grid-template:
+      "toolbar" auto
+      "canvas" minmax(0, 1fr) /
+      minmax(0, 1fr);
+  }
+
+  .experience-workspace .spatial-canvas,
+  .spatial-canvas,
+  .spatial-canvas.compact {
+    min-height: 0;
+  }
+
+  .experience-toolbar,
+  .editor-toolbar {
+    min-height: 2.75rem;
+    padding-block: 0.3rem;
+  }
+
+  .experience-toolbar select {
+    min-width: 11rem;
+    padding-block: 0.4rem;
+  }
+
+  .editor-root {
+    display: grid;
+    grid-template-rows: 3rem auto minmax(0, 1fr);
+  }
+
+  .editor-tabs {
+    min-height: 0;
+  }
+
+  .editor-tabs button,
+  .advanced-editor-menu > summary,
+  .advanced-editor-menu button {
+    min-height: 3rem;
+    padding-block: 0.45rem;
+  }
+
+  .workspace-introduction strong,
+  .workspace-introduction span {
+    padding-block: 0.45rem;
+  }
+
+  .editor-workspace {
+    grid-template-columns: 13rem minmax(0, 1fr) 15rem;
+  }
+
+  .editor-panel,
+  .graph-inspector,
+  .analysis-drawer,
+  .performance-inspector,
+  .session-list,
+  .history-mixer {
+    min-height: 0;
+    padding: 0.65rem;
+    overflow-y: auto;
+  }
+
+  .panel-index {
+    margin-bottom: 0.6rem;
+  }
+
+  .panel-help {
+    margin-bottom: 0.55rem;
+    line-height: 1.35;
+  }
+
+  .palette-buttons button {
+    min-height: 3rem;
+  }
+
+  .entity-list {
+    margin-top: 0.65rem;
+  }
+
+  .entity-row {
+    min-height: 2.55rem;
+  }
+
+  .canvas-column {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .project-json-editor {
+    flex: 0 0 auto;
+    padding-block: 0.4rem;
+    background: var(--bauhaus-white);
+  }
+
+  .project-json-editor[open] {
+    position: absolute;
+    z-index: 30;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-height: 75%;
+    overflow-y: auto;
+    border: 2px solid var(--bauhaus-ink);
+    box-shadow: 0 -0.35rem 0 var(--bauhaus-ink);
+  }
+
+  .graph-workspace {
+    grid-template:
+      "toolbar toolbar" auto
+      "guide guide" auto
+      "canvas inspector" minmax(0, 1fr) /
+      minmax(0, 1fr) 18rem;
+  }
+
+  .graph-toolbar,
+  .performance-toolbar {
+    min-height: 2.75rem;
+    padding-block: 0.35rem;
+  }
+
+  .spatial-io-guide {
+    max-height: 9.5rem;
+    padding: 0.5rem;
+    overflow-y: auto;
+  }
+
+  .signal-flow-explainer,
+  .io-binding-group {
+    padding: 0.5rem;
+  }
+
+  .graph-canvas {
+    min-height: 0;
+  }
+
+  .graph-canvas .react-flow__minimap {
+    display: none;
+  }
+
+  .performance-builder {
+    grid-template:
+      "toolbar toolbar" auto
+      "surface inspector" minmax(0, 1fr) /
+      minmax(0, 1fr) 18rem;
+  }
+
+  .performance-surface {
+    min-height: 0;
+    padding: 0.75rem;
+    overflow-y: auto;
+  }
+
+  .history-workspace {
+    grid-template-columns: 12rem minmax(0, 1fr) 17rem;
+  }
+
+  .history-timeline {
+    min-height: 0;
+    padding: 1rem;
+    overflow-y: auto;
+  }
+
+  .developer-workspace {
+    overflow-y: auto;
+  }
+
+  .first-run-guide,
+  .preset-library {
+    position: fixed;
+    z-index: 80;
+    top: 50%;
+    left: 50%;
+    width: min(70rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: 0;
+    overflow-y: auto;
+    box-shadow:
+      0.55rem 0.55rem 0 var(--bauhaus-ink),
+      0 0 0 100vmax rgb(22 22 22 / 52%);
+    transform: translate(-50%, -50%);
+  }
+
+  .first-run-guide {
+    padding: 0.85rem;
+  }
+
+  .preset-library {
+    padding: 1rem;
+  }
+
+  .preset-library-header {
+    margin-bottom: 0.65rem;
+  }
+
+  .preset-card {
+    min-height: 0;
+  }
+}
