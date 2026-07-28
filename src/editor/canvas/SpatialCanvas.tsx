@@ -6,7 +6,6 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import type { Body } from "../../domain/entities/entities";
 import type { ProjectSnapshot } from "../../domain/project/project";
 import type { Vec2 } from "../../domain/shared/types";
 import type { EditorSelection } from "../commands/projectCommands";
@@ -16,7 +15,6 @@ import {
 } from "../commands/projectCommands";
 import { computeEarPositions } from "../../simulation/geometry/ears";
 import { polygonBounds } from "../../simulation/geometry/polygon";
-import { rotateClockwise } from "../../simulation/geometry/vector";
 import { orientBodyToward } from "../../simulation/movement/movement";
 import type { AcousticPath } from "../../simulation/acoustics/pathSolver";
 import { useAppStore, type AnalysisLayer } from "../../store/appStore";
@@ -177,24 +175,26 @@ function findSelection(
   return null;
 }
 
-function bodyPolygon(body: Body, transform: CanvasTransform): number[] {
-  const points: number[] = [];
-  for (let index = 0; index < 24; index += 1) {
-    const angle = (index / 24) * Math.PI * 2;
-    const local = rotateClockwise(
-      {
-        x: Math.cos(angle) * body.radiusX,
-        y: Math.sin(angle) * body.radiusY,
-      },
-      body.orientationRad,
-    );
-    const screen = toScreen(
-      { x: body.position.x + local.x, y: body.position.y + local.y },
-      transform,
-    );
-    points.push(screen.x, screen.y);
-  }
-  return points;
+function orientedScreenPoint(
+  center: Vec2,
+  orientationRad: number,
+  forwardPixels: number,
+  leftPixels: number,
+): Vec2 {
+  return {
+    x:
+      center.x +
+      Math.cos(orientationRad) * forwardPixels +
+      Math.sin(orientationRad) * leftPixels,
+    y:
+      center.y +
+      Math.sin(orientationRad) * forwardPixels -
+      Math.cos(orientationRad) * leftPixels,
+  };
+}
+
+function screenPolygon(points: readonly Vec2[]): number[] {
+  return points.flatMap((point) => [point.x, point.y]);
 }
 
 function selectionMatches(
@@ -448,40 +448,96 @@ function drawScene(
   for (const body of project.bodies) {
     const selectedBody = selectionMatches(selected, "body", body.id);
     const monitored = body.id === monitorBodyId;
-    const bodyGraphic = new GraphicsConstructor()
-      .poly(bodyPolygon(body, transform), true)
-      .fill({
-        color:
-          body.role === "performer" ? BAUHAUS_RED : BAUHAUS_INK,
-        alpha: body.enabled ? 0.88 : 0.3,
-      })
-      .stroke({
-        color:
-          selectedBody
-            ? BAUHAUS_YELLOW
-            : monitored
-              ? BAUHAUS_BLUE
-              : BAUHAUS_PAPER,
-        width: selectedBody ? 4 : monitored ? 2 : 1,
-      });
     const center = toScreen(body.position, transform);
-    bodyGraphic
+    const roleColor =
+      body.role === "performer" ? BAUHAUS_RED : BAUHAUS_INK;
+    const bodyAlpha = body.enabled ? 0.94 : 0.3;
+    const shoulderLeft = orientedScreenPoint(
+      center,
+      body.orientationRad,
+      -8,
+      10,
+    );
+    const shoulderRight = orientedScreenPoint(
+      center,
+      body.orientationRad,
+      -8,
+      -10,
+    );
+    const rearLeft = orientedScreenPoint(
+      center,
+      body.orientationRad,
+      -24,
+      6,
+    );
+    const rearRight = orientedScreenPoint(
+      center,
+      body.orientationRad,
+      -24,
+      -6,
+    );
+    const facingTip = orientedScreenPoint(
+      center,
+      body.orientationRad,
+      12,
+      0,
+    );
+    const haloGraphic = new GraphicsConstructor();
+    if (monitored) {
+      haloGraphic
+        .circle(center.x, center.y, 15)
+        .stroke({ color: BAUHAUS_BLUE, alpha: bodyAlpha, width: 3 });
+    }
+    if (selectedBody) {
+      haloGraphic
+        .circle(center.x, center.y, monitored ? 19 : 16)
+        .stroke({ color: BAUHAUS_YELLOW, alpha: bodyAlpha, width: 4 });
+    }
+    app.stage.addChild(haloGraphic);
+
+    const torsoPoints =
+      body.role === "performer"
+        ? screenPolygon([
+            shoulderLeft,
+            shoulderRight,
+            orientedScreenPoint(
+              center,
+              body.orientationRad,
+              -26,
+              0,
+            ),
+          ])
+        : screenPolygon([
+            shoulderLeft,
+            shoulderRight,
+            rearRight,
+            rearLeft,
+          ]);
+    const bodyGraphic = new GraphicsConstructor()
+      .poly(torsoPoints, true)
+      .fill({ color: roleColor, alpha: bodyAlpha })
+      .stroke({ color: BAUHAUS_PAPER, alpha: bodyAlpha, width: 1.5 })
+      .moveTo(shoulderLeft.x, shoulderLeft.y)
+      .lineTo(shoulderRight.x, shoulderRight.y)
+      .stroke({ color: BAUHAUS_PAPER, alpha: bodyAlpha, width: 2 })
+      .circle(center.x, center.y, 8)
+      .fill({ color: BAUHAUS_PAPER, alpha: bodyAlpha })
+      .stroke({ color: roleColor, alpha: bodyAlpha, width: 3 })
       .moveTo(center.x, center.y)
-      .lineTo(
-        center.x + Math.cos(body.orientationRad) * 22,
-        center.y + Math.sin(body.orientationRad) * 22,
-      )
-      .stroke({ color: BAUHAUS_PAPER, width: 2 });
+      .lineTo(facingTip.x, facingTip.y)
+      .stroke({ color: roleColor, alpha: bodyAlpha, width: 2.5 });
     app.stage.addChild(bodyGraphic);
 
     const ears = computeEarPositions(body);
     const leftEar = toScreen(ears.left, transform);
     const rightEar = toScreen(ears.right, transform);
     const earsGraphic = new GraphicsConstructor()
-      .circle(leftEar.x, leftEar.y, 2.5)
+      .circle(leftEar.x, leftEar.y, 3)
       .fill({ color: BAUHAUS_RED })
-      .circle(rightEar.x, rightEar.y, 2.5)
-      .fill({ color: BAUHAUS_BLUE });
+      .stroke({ color: BAUHAUS_PAPER, width: 1 })
+      .circle(rightEar.x, rightEar.y, 3)
+      .fill({ color: BAUHAUS_BLUE })
+      .stroke({ color: BAUHAUS_PAPER, width: 1 });
     app.stage.addChild(earsGraphic);
   }
 

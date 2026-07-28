@@ -121,7 +121,13 @@ export function EntityPalette() {
               setMonitorBodyId(body.id);
             }}
           >
-            <span className="entity-dot body-dot" />
+            <span
+              className={
+                body.role === "performer"
+                  ? "entity-dot body-dot performer-dot"
+                  : "entity-dot body-dot listener-dot"
+              }
+            />
             {body.name}
             {monitorBodyId === body.id ? (
               <span className="monitor-badge">試聴中</span>
